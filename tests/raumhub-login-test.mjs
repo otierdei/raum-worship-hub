@@ -1,7 +1,8 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite'; import { readFileSync, writeFileSync } from 'node:fs'; import { createHash } from 'node:crypto';
 const SRC = process.env.WSRC;
-writeFileSync(new URL('./w-under-test.mjs', import.meta.url), readFileSync(SRC, 'utf8') + '\nexport { d1SchemaSql_, W_INIT_SQL_ };\n');
+// cloudflare:workers gibt es in Node nicht: für den Test eine einfache Klasse (07.12.2026)
+writeFileSync(new URL('./w-under-test.mjs', import.meta.url), readFileSync(SRC, 'utf8').replace('import { WorkerEntrypoint } from "cloudflare:workers";', 'class WorkerEntrypoint { constructor(ctx, env) { this.ctx = ctx; this.env = env; } }') + '\nexport { d1SchemaSql_, W_INIT_SQL_ };\n');
 const mod = await import('./w-under-test.mjs?' + Date.now());
 const sha = s => createHash('sha256').update(s).digest('hex');
 function makeEnv() {
@@ -112,4 +113,34 @@ test('Protokoll: Einträge älter als 24 Monate werden gelöscht', async () => {
   await Promise.all(tasks);
   assert.equal(env.DB.raw.prepare("SELECT count(*) AS n FROM log WHERE summary = 'alt'").get().n, 0);
   assert.ok(env.DB.raw.prepare('SELECT count(*) AS n FROM log').get().n >= 1, 'neue Einträge bleiben');
+});
+
+test('Lesezugang Coach App (07.12.2026): nur eigene offene Aufgaben, Leitungs Sichtbarkeit, Parts gezählt, schreibt nichts', async () => {
+  const env = makeEnv(), db = env.DB.raw;
+  const T = (id, owners, status, extra = {}) => db.prepare('INSERT INTO tasks (id,title,owners,due,status,prio,link,subs,vis) VALUES (?,?,?,?,?,?,?,?,?)')
+    .run(id, extra.title || id, JSON.stringify(owners), extra.due || '', status, extra.prio || 'mid', extra.link ? JSON.stringify(extra.link) : '', JSON.stringify(extra.subs || []), extra.vis || '');
+  db.prepare('INSERT INTO songs (id,title,stage,parts) VALUES (?,?,?,?)').run('s1', 'Zentrum', 'production', JSON.stringify([{ key: 'drums', owner: 'm1', status: 'prog' }, { key: 'bass', owner: 'm2', status: 'open' }, { key: 'percs', owner: 'm1', status: 'done' }]));
+  db.prepare('INSERT INTO songs (id,title,stage,parts) VALUES (?,?,?,?)').run('s2', 'Alt', 'release', JSON.stringify([{ key: 'drums', owner: 'm1', status: 'open' }]));
+  db.prepare('INSERT INTO projects (id,title) VALUES (?,?)').run('p1', 'Retreat 2027');
+  T('a', ['m1', 'm2'], 'open', { due: '2026-12-20', link: { type: 'song', id: 's1' }, subs: [{ t: 'x', d: true }, { t: 'y', d: false }] });
+  T('b', ['m1'], 'prog', { due: '2026-12-01', prio: 'high', link: { type: 'project', id: 'p1' } });
+  T('c', ['m1'], 'done');
+  T('d', ['m2'], 'open');
+  T('e', ['m1'], 'open', { vis: 'leaders' });
+  const before = JSON.stringify(db.prepare('SELECT * FROM tasks ORDER BY id').all()), logBefore = db.prepare('SELECT COUNT(*) n FROM log').get().n;
+  const feed = new mod.RaumFeed({}, env);
+  const r = await feed.openTasks('m1');
+  assert.equal(r.ok, true); assert.equal(r.member.name, 'Lea');
+  assert.deepEqual(r.tasks.map(t => t.id), ['b', 'a', 'e'], 'nach Datum, ohne Datum zuletzt, ohne erledigte und fremde');
+  assert.deepEqual(r.tasks[1].link, { type: 'song', name: 'Zentrum' }); assert.deepEqual(r.tasks[0].link, { type: 'project', name: 'Retreat 2027' });
+  assert.equal(r.tasks[0].prio, 'high'); assert.equal(r.tasks[0].status, 'prog');
+  assert.equal(r.tasks[1].subs, 2); assert.equal(r.tasks[1].subsDone, 1);
+  assert.equal(r.parts, 1, 'nur offene Parts in laufenden Songs');
+  db.prepare("UPDATE members SET role='member' WHERE id='m1'").run();
+  assert.deepEqual((await feed.openTasks('m1')).tasks.map(t => t.id), ['b', 'a'], 'Leitungsaufgabe nur für Leitung');
+  assert.equal((await feed.openTasks('gibtsnicht')).ok, false);
+  assert.equal(JSON.stringify(db.prepare('SELECT * FROM tasks ORDER BY id').all()), before, 'Aufgaben unverändert');
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM log').get().n, logBefore, 'kein Protokolleintrag');
+  const http = await (await mod.default.fetch(new Request('https://w.test/', { method: 'POST', body: JSON.stringify({ action: 'openTasks', member: 'm1' }) }), env)).json();
+  assert.equal(http.ok, false, 'aus dem Internet nicht erreichbar');
 });

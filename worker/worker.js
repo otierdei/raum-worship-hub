@@ -1348,6 +1348,46 @@ function wFill_(r, results) {
   return { out: rep(r.out), statements: r.statements.map(s => ({ sql: s.sql, params: s.params.map(rep) })), ops: r.ops };
 }
 
+/* ---------------- Lesezugang für Otis Coach App (07.12.2026, Otis Ja) ----------------
+   Nur über eine Cloudflare Service Bindung erreichbar (Worker coach-push, [[services]] entrypoint "RaumFeed").
+   Aus dem Internet gibt es dafür keinen Weg: fetch unten kennt diese Funktion nicht.
+   Liefert nur offene Aufgaben, bei denen das Mitglied zuständig ist (Sichtbarkeit wie in der App), plus die Zahl
+   seiner offenen Parts. Schreibt nichts, nicht einmal ins Protokoll. */
+import { WorkerEntrypoint } from "cloudflare:workers";
+const wJson_ = (v, d) => { if (v === null || v === undefined || v === "") return d; try { return typeof v === "string" ? JSON.parse(v) : v; } catch (e) { return d; } };
+function wFeedTasks_(member, taskRows, songRows, projRows) {
+  if (!member || member.active === 0 || member.active === false || member.active === "FALSE") return { ok: false, error: "member", message: "Mitglied nicht gefunden." };
+  const id = String(member.id), leader = member.role === "leader";
+  const songs = new Map((songRows || []).map(r => [String(r.id), r]));
+  const projs = new Map((projRows || []).map(r => [String(r.id), String(r.title || "")]));
+  const tasks = (taskRows || []).filter(r => r.status !== "done" && wJson_(r.owners, []).indexOf(id) >= 0 && (r.vis !== "leaders" || leader)).map(r => {
+    const link = wJson_(r.link, null), subs = wJson_(r.subs, []);
+    let ln = "";
+    if (link && link.type === "song") ln = String((songs.get(String(link.id)) || {}).title || "");
+    else if (link && link.type === "project") ln = projs.get(String(link.id)) || "";
+    else if (link && link.type === "session") ln = "Treffen";
+    return { id: String(r.id), title: String(r.title || ""), due: r.due ? String(r.due).slice(0, 10) : "", status: r.status === "prog" ? "prog" : "open",
+      prio: ["low", "mid", "high"].indexOf(r.prio) >= 0 ? r.prio : "mid", link: link && link.type ? { type: String(link.type), name: ln } : null,
+      subs: Array.isArray(subs) ? subs.length : 0, subsDone: Array.isArray(subs) ? subs.filter(x => x && x.d).length : 0 };
+  }).sort((a, b) => (a.due || "9999") < (b.due || "9999") ? -1 : (a.due || "9999") > (b.due || "9999") ? 1 : a.title.localeCompare(b.title));
+  let parts = 0;
+  (songRows || []).forEach(sg => { if (sg.stage === "tbd" || sg.stage === "release") return;
+    const ps = wJson_(sg.parts, []); (Array.isArray(ps) ? ps : Object.values(ps || {})).forEach(x => { if (x && x.owner === id && x.status !== "done") parts++; }); });
+  return { ok: true, member: { id, name: String(member.name || "") }, tasks, parts, at: new Date().toISOString() };
+}
+export class RaumFeed extends WorkerEntrypoint {
+  async openTasks(memberId) {
+    const db = this.env.DB, id = String(memberId || "");
+    const r = await db.batch([
+      db.prepare("SELECT \"id\",\"name\",\"role\",\"active\" FROM \"members\" WHERE \"id\" = ?").bind(id),
+      db.prepare("SELECT \"id\",\"title\",\"owners\",\"due\",\"status\",\"prio\",\"link\",\"subs\",\"vis\" FROM \"tasks\" WHERE \"status\" IS NULL OR \"status\" <> 'done'"),
+      db.prepare("SELECT \"id\",\"title\",\"stage\",\"parts\" FROM \"songs\""),
+      db.prepare("SELECT \"id\",\"title\" FROM \"projects\"")
+    ]);
+    return wFeedTasks_((r[0].results || [])[0] || null, r[1].results, r[2].results, r[3].results);
+  }
+}
+
 /* ---------------- Cloudflare Einstieg ---------------- */
 let W_READY_ = false;
 // Protokolleinträge werden nach 24 Monaten gelöscht (Otis Entscheidung 18.11.2026, Art. 5 Abs. 1 lit. e DSGVO)
