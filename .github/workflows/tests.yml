@@ -20,6 +20,7 @@ jobs:
         run: |
           WSRC=worker/worker.js node --test tests/raumhub-login-test.mjs
           node --test tests/server-22-12.test.mjs
+          node --test tests/push.test.mjs
       - name: Install browser
         run: |
           mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null && npm i --no-audit --no-fund playwright@1.63.0

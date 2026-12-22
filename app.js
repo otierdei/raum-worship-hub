@@ -73,6 +73,7 @@ privacy:{title:"Datenschutzhinweis",intro:"Hier steht, welche Daten Raum Hub ver
 "Treffen: Datum, Uhrzeit, Ort, Eingeladene, Zusagen und Absagen mit Namen, Anwesende, Agenda und Protokoll.",
 "Ideen: Titel, Text oder Lyrics, Link zu einem Sprachmemo und wer die Idee eingetragen hat.",
 "Gebet und Impulse: Art des Beitrags, Text, Bibelstelle, Datum, wer ihn geteilt hat, wer mitbetet, Reaktionen, Kommentare und ob ein Anliegen als erhört markiert ist, außerdem deine Einwilligung mit Datum.",
+"Push Nachrichten, nur wenn du sie einschaltest: Adresse und Schlüssel deines Geräts beim Push Dienst, welche Arten von Nachrichten du möchtest, und die Nachrichten an dich mit Zeitpunkt.",
 "Finanzen: Startbetrag und Rechnungen mit Absender, Nummer, Datum, Leistung, Betrag, Status, zugehörigem Song und Datei.",
 "Dateien: Hochgeladene Rechnungen und Demos sowie Protokolle als PDF liegen in Google Drive. In der App steht nur ein Verweis darauf.",
 "Vision und Werte der Band, gepflegt von der Leitung."]},
@@ -80,11 +81,13 @@ privacy:{title:"Datenschutzhinweis",intro:"Hier steht, welche Daten Raum Hub ver
 {h:"Zweck und Rechtsgrundlage",list:[
 "Nutzung der App durch Mitglieder (Profil, Anmeldung, Inhalte, Protokoll, Dateien): Art. 6 Abs. 1 lit. b DSGVO. Wir organisieren damit die gemeinsame Bandarbeit, an der du mitwirkst.",
 "Sicherheit und Schutz vor Missbrauch (Prüfwerte statt Klartext, Sperre nach Fehlversuchen mit IP Adresse, technische Protokolle der Dienste): Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist, dass nur Mitglieder Zugang haben und die App sicher läuft.",
+"Push Nachrichten: deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Du kannst sie jederzeit unter Push Nachrichten ausschalten. Gebetsanliegen und Impulse verschicken wir nie per Push.",
 "Gebetsanliegen, Impulse und ähnliche Beiträge können religiöse Überzeugungen oder Angaben zur Gesundheit erkennen lassen. Das sind besondere Kategorien personenbezogener Daten nach Art. 9 DSGVO. Solche Angaben gibt es in der App nur, weil Mitglieder sie freiwillig eintragen. Dafür holt die App vor deinem ersten Beitrag deine ausdrückliche Einwilligung ein (Art. 9 Abs. 2 lit. a DSGVO) und speichert, wann du sie erteilt hast. Du musst nichts davon teilen, alle anderen Bereiche der App kannst du genauso nutzen. Nenne andere Personen bitte nur, wenn sie damit einverstanden sind."]},
 {h:"Empfänger und Dienste",p:["Wir verkaufen keine Daten und geben sie nicht für Werbung weiter. Für den Betrieb nutzen wir diese Dienste:"],list:[
 "Cloudflare, Inc. (USA): betreibt den Server der App (Cloudflare Worker) und die Datenbank (Cloudflare D1). Die Datenbank ist nach unserer Einrichtung in der EU angelegt. Cloudflare speichert für den Betrieb technische Protokolle der Aufrufe, etwa Zeitpunkt, Anfrage und Antwort.",
 "GitHub, Inc. (USA): liefert die Seite der App über GitHub Pages aus. GitHub speichert nach eigenen Angaben die IP Adresse der Besucher zu Sicherheitszwecken.",
 "Google (Google Ireland Limited und Google LLC, USA): Über ein Google Konto der Band legt die App hochgeladene Rechnungen und Demos sowie Protokolle als PDF in Google Drive ab und liest Rechnungen und Leiterprotokolle zum Anzeigen wieder aus. Sicherungskopien der Datenbank werden als Google Tabelle in einem privaten Drive Ordner der Leitung abgelegt.",
+"Push Dienst deines Geräts, nur wenn du Push einschaltest: Apple, Google, Mozilla oder Microsoft stellt die Nachrichten zu. Der Inhalt ist auf dem Weg verschlüsselt, der Dienst sieht aber die Adresse deines Geräts, Zeitpunkt und Größe. Dabei können Daten in die USA übermittelt werden.",
 "Links zu Google Drive, Streamingdiensten oder anderen Seiten öffnest du selbst. Erst dann wird die fremde Seite geladen, und es gelten die Datenschutzbestimmungen des jeweiligen Anbieters."],after:["Dabei können Daten in die USA übermittelt werden. Nach unserem Kenntnisstand sind Cloudflare, GitHub und Google unter dem EU US Data Privacy Framework zertifiziert, für das die EU Kommission einen Angemessenheitsbeschluss erlassen hat (Art. 45 DSGVO). Soweit dieser nicht greift, stützen die Anbieter Übermittlungen nach eigenen Angaben auf Standardvertragsklauseln der EU Kommission (Art. 46 DSGVO)."]},
 {h:"Wie lange Daten gespeichert werden",list:[
 "Anmeldung auf einem Gerät: 365 Tage, oder bis du dich dort abmeldest oder die Leitung deinen Zugang deaktiviert. Ältere Anmeldungen ohne Ablaufdatum bekommen diese 365 Tage beim nächsten Öffnen der App. Wird die App bis dahin nicht geöffnet, enden sie am 28.02.2027.",
@@ -93,8 +96,9 @@ privacy:{title:"Datenschutzhinweis",intro:"Hier steht, welche Daten Raum Hub ver
 "Technische Protokolle bei Cloudflare: wenige Tage, nach Angaben von Cloudflare höchstens 7 Tage.",
 "Profil, Inhalte und Dateien: bis sie gelöscht werden. Wenn du die Band verlässt, deaktiviert die Leitung deinen Zugang, und alle deine Geräte sind sofort abgemeldet. Auf Wunsch löschen wir dein Profil und deine Beiträge.",
 "Protokolleinträge: 24 Monate, danach löscht die App sie automatisch. Auf Wunsch entfernen wir Einträge zu deiner Person früher.",
+"Push Nachrichten: Adresse deines Geräts, bis du Push ausschaltest oder dich abmeldest. Ist die Anmeldung abgelaufen oder dein Zugang aus, geht nichts mehr raus, und die App löscht die Adresse. Verschickte Nachrichten löscht die App nach etwa 2 Tagen.",
 "Einwilligung für Gebet und Impulse: bis du sie widerrufst. Beim Widerruf löscht die App deine Beiträge, Kommentare, Gebetszusagen und Reaktionen in diesem Bereich."]},
-{h:"Speicherung auf deinem Gerät",p:["Raum Hub setzt keine Cookies, nutzt keine Analyse oder Tracking Dienste, zeigt keine Werbung, verschickt keine Push Benachrichtigungen und lädt keine Schriften oder Skripte von fremden Servern.","Im Speicher deines Browsers (localStorage) legt die App ab: deinen Anmeldeschlüssel, die Mitglieds ID aus deinem Einladungslink, eine Kopie der App Daten für einen schnellen Start, Entwürfe von Protokollen und angefangene Eingaben (höchstens 7 Tage), den Zeitpunkt deiner letzten Aktualisierung und deines letzten Besuchs für „Was ist neu“, welche Bereiche du eingeklappt hast, deine Haken im Retreat Plan, und die Sprache. Ein Service Worker legt die Dateien der App (Seite, Symbole, Bilder, Schriften) im Cache ab, damit sie schneller lädt. Die Daten der Band legt er dort nicht ab.","Diese Speicherung ist für die von dir genutzten Funktionen nötig (§ 25 Abs. 2 Nr. 2 TDDDG). Beim Abmelden löscht die App auf diesem Gerät den Anmeldeschlüssel, die Datenkopie, alle Entwürfe und die Haken im Retreat Plan. Die übrigen Einträge kannst du in den Einstellungen deines Browsers löschen."]},
+{h:"Speicherung auf deinem Gerät",p:["Raum Hub setzt keine Cookies, nutzt keine Analyse oder Tracking Dienste, zeigt keine Werbung und lädt keine Schriften oder Skripte von fremden Servern.","Im Speicher deines Browsers (localStorage) legt die App ab: deinen Anmeldeschlüssel, die Mitglieds ID aus deinem Einladungslink, eine Kopie der App Daten für einen schnellen Start, Entwürfe von Protokollen und angefangene Eingaben (höchstens 7 Tage), den Zeitpunkt deiner letzten Aktualisierung und deines letzten Besuchs für „Was ist neu“, welche Bereiche du eingeklappt hast, deine Haken im Retreat Plan, ob Push auf diesem Gerät an ist, und die Sprache. Ein Service Worker legt die Dateien der App (Seite, Symbole, Bilder, Schriften) im Cache ab, damit sie schneller lädt. Die Daten der Band legt er dort nicht ab.","Diese Speicherung ist für die von dir genutzten Funktionen nötig (§ 25 Abs. 2 Nr. 2 TDDDG). Beim Abmelden löscht die App auf diesem Gerät den Anmeldeschlüssel, die Datenkopie, alle Entwürfe und die Haken im Retreat Plan. Die übrigen Einträge kannst du in den Einstellungen deines Browsers löschen."]},
 {h:"Deine Rechte",p:["Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Einer Verarbeitung nach Art. 6 Abs. 1 lit. f DSGVO kannst du aus Gründen, die sich aus deiner besonderen Situation ergeben, widersprechen (Art. 21). Eine Einwilligung kannst du jederzeit mit Wirkung für die Zukunft widerrufen (Art. 7 Abs. 3), unter Mehr, Einstellungen, oder indem du uns schreibst.","Melde dich dafür bei der Leitung oder per E Mail: {MAIL}","Einiges kannst du selbst tun:"],list:[
 "eigene Beiträge in Gebet und Impulse bearbeiten und löschen",
 "deine Einwilligung für Gebet und Impulse widerrufen (unter Mehr, Einstellungen)",
@@ -117,6 +121,7 @@ privacy:{title:"Privacy notice",intro:"This page explains which data Raum Hub pr
 "Meetings: date, time, place, invited people, yes and no answers with names, attendees, agenda and minutes.",
 "Ideas: title, text or lyrics, link to a voice memo and who added the idea.",
 "Prayer and thoughts: type of post, text, Bible reference, date, who shared it, who is praying along, reactions, comments and whether a request is marked as answered, as well as your consent with its date.",
+"Push notifications, only if you turn them on: your device's address and keys at the push service, which kinds of messages you want, and the messages to you with their time.",
 "Finances: starting balance and invoices with sender, number, date, service, amount, status, related song and file.",
 "Files: uploaded invoices and demos as well as minutes as PDF are stored in Google Drive. The app only keeps a reference to them.",
 "Vision and values of the band, kept by the leadership."]},
@@ -124,11 +129,13 @@ privacy:{title:"Privacy notice",intro:"This page explains which data Raum Hub pr
 {h:"Purpose and legal basis",list:[
 "Use of the app by members (profile, login, content, activity log, files): Art. 6(1)(b) GDPR. We use it to organise the shared work of the band that you take part in.",
 "Security and protection against misuse (hashes instead of plain text, login block with IP address after failed attempts, technical logs of the services): Art. 6(1)(f) GDPR. Our legitimate interest is that only members have access and the app runs securely.",
+"Push notifications: your consent (Art. 6(1)(a) GDPR, Section 25(1) TDDDG). You can turn them off at any time under Push notifications. We never send prayer requests or thoughts by push.",
 "Prayer requests, thoughts and similar posts can reveal religious beliefs or health information. These are special categories of personal data under Art. 9 GDPR. Such information is only in the app because members enter it voluntarily. Before your first post the app asks for your explicit consent (Art. 9(2)(a) GDPR) and stores when you gave it. You do not have to share any of it, and you can use every other part of the app in the same way. Please only mention other people if they agree."]},
 {h:"Recipients and services",p:["We do not sell data and do not pass it on for advertising. To run the app we use these services:"],list:[
 "Cloudflare, Inc. (USA): runs the app's server (Cloudflare Worker) and database (Cloudflare D1). According to our setup the database is located in the EU. Cloudflare keeps technical logs of requests for operation, such as time, request and response.",
 "GitHub, Inc. (USA): delivers the app's page through GitHub Pages. According to GitHub, visitors' IP addresses are logged for security purposes.",
 "Google (Google Ireland Limited and Google LLC, USA): through a Google account of the band, the app stores uploaded invoices and demos as well as minutes as PDF in Google Drive and reads invoices and leadership minutes back for viewing. Backup copies of the database are stored as a Google Sheet in a private Drive folder of the leadership.",
+"Your device's push service, only if you turn on push: Apple, Google, Mozilla or Microsoft delivers the messages. The content is encrypted on the way, but the service sees your device's address, time and size. Data may be transferred to the USA.",
 "You open links to Google Drive, streaming services or other sites yourself. Only then is the other site loaded, and that provider's privacy policy applies."],after:["Data may be transferred to the USA. To our knowledge Cloudflare, GitHub and Google are certified under the EU US Data Privacy Framework, for which the EU Commission adopted an adequacy decision (Art. 45 GDPR). Where it does not apply, the providers state that they base transfers on the EU Commission's standard contractual clauses (Art. 46 GDPR)."]},
 {h:"How long data is kept",list:[
 "Login on a device: 365 days, or until you log out there or the leadership deactivates your access. Older logins without an expiry date get these 365 days the next time the app is opened. If it is not opened by then, they end on 28.02.2027.",
@@ -137,8 +144,9 @@ privacy:{title:"Privacy notice",intro:"This page explains which data Raum Hub pr
 "Technical logs at Cloudflare: a few days, at most 7 days according to Cloudflare.",
 "Profile, content and files: until they are deleted. If you leave the band, the leadership deactivates your access and all your devices are logged out immediately. On request we delete your profile and your posts.",
 "Activity log entries: 24 months, then the app deletes them automatically. On request we remove entries about you earlier.",
+"Push notifications: your device's address until you turn push off or log out. Once the login has expired or your access is off, nothing is sent and the app deletes the address. Sent messages are deleted after about 2 days.",
 "Consent for prayer and thoughts: until you withdraw it. When you withdraw, the app deletes your posts, comments, prayer commitments and reactions there."]},
-{h:"Storage on your device",p:["Raum Hub sets no cookies, uses no analytics or tracking, shows no ads, sends no push notifications and loads no fonts or scripts from other servers.","In your browser's storage (localStorage) the app keeps: your login key, the member ID from your invite link, a copy of the app data for a quick start, drafts of minutes and unfinished entries (7 days at most), the time of the last update and of your last visit for \"What's new\", which sections you collapsed, your ticks in the retreat plan, and the language. A service worker caches the app's files (page, icons, images, fonts) so it loads faster. It does not cache the band's data.","This storage is needed for the features you use (Section 25(2) No. 2 TDDDG). When you log out, the app deletes the login key, the data copy, the drafts and the ticks in the retreat plan on this device. You can delete the other entries in your browser settings."]},
+{h:"Storage on your device",p:["Raum Hub sets no cookies, uses no analytics or tracking, shows no ads and loads no fonts or scripts from other servers.","In your browser's storage (localStorage) the app keeps: your login key, the member ID from your invite link, a copy of the app data for a quick start, drafts of minutes and unfinished entries (7 days at most), the time of the last update and of your last visit for \"What's new\", which sections you collapsed, your ticks in the retreat plan, whether push is on for this device, and the language. A service worker caches the app's files (page, icons, images, fonts) so it loads faster. It does not cache the band's data.","This storage is needed for the features you use (Section 25(2) No. 2 TDDDG). When you log out, the app deletes the login key, the data copy, the drafts and the ticks in the retreat plan on this device. You can delete the other entries in your browser settings."]},
 {h:"Your rights",p:["You have the right of access (Art. 15 GDPR), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18) and data portability (Art. 20). You can object to processing based on Art. 6(1)(f) GDPR on grounds relating to your particular situation (Art. 21). You can withdraw consent at any time with effect for the future (Art. 7(3)), under More, Settings, or by writing to us.","Contact the leadership or send an email: {MAIL}","Some things you can do yourself:"],list:[
 "edit and delete your own posts in prayer and thoughts",
 "withdraw your consent for prayer and thoughts (under More, Settings)",
@@ -163,10 +171,15 @@ const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 let D=null;
 const S={lang:"de",me:null,view:(location.hash||"#dashboard").slice(1),taskFilter:"mine",sessFilter:"upcoming",sheet:null,busy:false,legal:null};
 // Link aus Otis Coach App (07.12.2026): #t=<Aufgaben ID> öffnet die Aufgabe direkt
-{const m=/^#t=([A-Za-z0-9_.-]{1,80})$/.exec(location.hash||"");if(m){S.view="tasks";S.sheet={type:"task",id:m[1]};try{history.replaceState(null,"",location.pathname+location.search+"#tasks")}catch(_){}}}
+// und aus Push Nachrichten (22.12.2026): #s=<Treffen ID>, #retreat. S.want wartet, bis die Daten da sind.
+function deepLink(h){const m=/^#([ts])=([A-Za-z0-9_.-]{1,80})$/.exec(h||"");if(!m&&h!=="#retreat")return false;
+  S.want=m?(m[1]==="t"?{view:"tasks",type:"task",id:m[2]}:{view:"sessions",type:"session",id:m[2]}):{view:"dashboard",type:"retreat",id:"mine"};S.view=S.want.view;try{history.replaceState(null,"",location.pathname+location.search+"#"+S.view)}catch(_){}return true}
+function wantGo(){const w=S.want;if(!w||!D)return;if(w.type==="retreat"){if(!D.retreat)return;if(!D.retreat.mine)w.id="all"}else if(!(w.type==="task"?D.tasks:D.sessions).some(x=>x.id===w.id))return;S.view=w.view;S.sheet={type:w.type,id:w.id};S.want=null}
+deepLink(location.hash);
 // Datenschutz über #privacy auch ohne Anmeldung direkt aufrufbar
 if(S.view==="privacy")S.legal="privacy";
-window.addEventListener("hashchange",()=>{if(location.hash==="#privacy"&&!D&&!S.legal)openLegal("privacy")});
+window.addEventListener("hashchange",()=>{if(location.hash==="#privacy"&&!D&&!S.legal)openLegal("privacy");else if(D)openLink(location.hash)});
+function openLink(h){if(!deepLink(h))return;S.sheet=null;wantGo();render();refresh(true)}
 function persist(){LS.set("rw-lang",S.lang)}
 // Zeitlimit, damit eine hängende Verbindung die App nicht blockiert. Dateien dürfen länger dauern.
 const SLOW=["exportProtocol","getInvoiceFile","getProtocolFile","setAvatar"];
@@ -379,11 +392,50 @@ function soonRow(x){const de=S.lang==="de";
   if(x.r){const d=pd(x.d);return `<div class="next soon">${`<div class="date"><b>${d.getDate()}</b><span>${d.toLocaleDateString(de?"de-DE":"en-GB",{month:"short"}).replace(".","")}</span></div>`}<div class="grow"><button type="button" class="link title" data-act="openSong" data-id="${esc(x.song.id)}" style="color:inherit;font-weight:700">Release · ${esc(x.song.title)}</button><div class="muted">${t(x.r.kind)}</div></div></div>`}
   const s=x.s,title=isGruppe(s)?s.title:isLeitung(s)?(de?"Leiter Treffen":"Leadership meeting"):"Creative Session",yes=Object.values(s.rsvp||{}).filter(v=>v==="yes").length;
   return `<div class="next soon${isLeitung(s)?" lmeet":""}">${dateBox(s)}<div class="grow"><button type="button" class="link title" data-act="openSession" data-id="${esc(s.id)}" style="color:inherit;font-weight:700">${esc(title)}</button><div class="muted">${esc([s.time,s.place].filter(Boolean).join(" · "))}${s.time||s.place?" · ":""}${yes} ${de?"Zusagen":"yes"}</div>${yesLine(s)}${rsvp(s)}</div></div>`}
+/* ---------- Push Nachrichten (22.12.2026, Otis Ja) ----------
+   Jeder schaltet selbst ein. Am iPhone geht das nur in der installierten App (Home Bildschirm). Versand: worker.js, Abschnitt Push. */
+const PUSHKINDS=[["task","Neue Aufgaben für dich","New tasks for you"],["comment","Kommentare zu deinen Aufgaben","Comments on your tasks"],["meet","Treffen und Retreat","Meetings and retreat"],["remind","Erinnerungen am Vortag, 18 Uhr","Reminders the day before, 6 pm"],["msg","Nachrichten der Leitung","Messages from the leaders"]];
+const pushIos=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1;
+const pushApp=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const pushCan=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+const pushOn=()=>pushCan()&&Notification.permission==="granted"&&LS.get("rw-push")==="1";
+const pushReg=()=>Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(()=>no(new Error("sw")),8000))]);
+const keyBytes=b=>{const s=atob(b.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((b.length+3)%4));return Uint8Array.from(s,c=>c.charCodeAt(0))};
+async function pushLoad(){const sub=pushOn()?await (await pushReg()).pushManager.getSubscription():null;S.push=await api("pushState",{endpoint:sub?sub.endpoint:""});return S.push}
+async function pushSync(){const reg=await pushReg(),key=S.push&&S.push.key||(await pushLoad()).key,bytes=keyBytes(key);let sub=await reg.pushManager.getSubscription();
+  const k=sub&&sub.options&&sub.options.applicationServerKey;if(k&&String(new Uint8Array(k))!==String(bytes)){await sub.unsubscribe();sub=null}
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes});
+  const j=sub.toJSON(),old=LS.get("rw-push-ep")||"";await api("pushSub",{sub:{endpoint:j.endpoint,keys:j.keys},old:old===j.endpoint?"":old});LS.set("rw-push","1");LS.set("rw-push-ep",j.endpoint);LS.set("rw-push-at",Date.now())}
+// iPhones erneuern oder verlieren Abos ohne Hinweis: höchstens alle 12 Stunden auffrischen, nach neuer Anmeldung sofort
+async function pushRefresh(now){try{if(!D||!pushOn()||!now&&Date.now()-Number(LS.get("rw-push-at")||0)<12*36e5)return;await pushSync()}catch(e){}}
+async function pushOff(){const ep=LS.get("rw-push-ep");["rw-push","rw-push-ep","rw-push-at"].forEach(LS.del);try{if(ep)await api("pushUnsub",{endpoint:ep})}catch(e){}try{const s=await (await pushReg()).pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){}if(S.push)S.push.on=false}
+async function pushStart(){const de=S.lang==="de";S.pushMsg="";
+  try{const p=await Notification.requestPermission();if(p!=="granted"){S.pushMsg=de?"Nicht erlaubt. Du kannst es in den Einstellungen deines Geräts ändern.":"Not allowed. You can change it in your device settings.";render();return}
+    S.pushBusy=true;render();await pushSync();await pushLoad();toast(de?"Push ist an":"Push is on")}
+  catch(e){S.pushMsg=(de?"Das hat nicht geklappt. ":"That did not work. ")+(e.code?e.message:de?"Bitte die App schließen und neu öffnen.":"Please close and reopen the app.")}
+  S.pushBusy=false;render()}
+// Testphase: erst sieht nur Oti Push, nach seinem Test am iPhone auf false stellen, dann sehen es alle
+const PUSHTEST=true,pushShow=()=>!PUSHTEST||S.me==="oti"||LS.get("rw-push-test")==="1";
+const pushEntry=()=>!pushShow()?"":`<button type="button" class="btn" data-act="openPush">${S.lang==="de"?"Push Nachrichten":"Push notifications"}: ${pushOn()?(S.lang==="de"?"an":"on"):(S.lang==="de"?"aus":"off")}</button>${canAll()?`<button type="button" class="btn" data-act="openPushMsg">${S.lang==="de"?"Nachricht an die Band":"Message to the band"}</button>`:""}`;
+function pushHint(){const de=S.lang==="de";if(!pushShow()||pushOn()||!matchMedia("(pointer: coarse)").matches||Number(LS.get("rw-push-later")||0)>Date.now()||!pushCan()&&!pushIos())return "";
+  return `<div class="panel pushhint" data-area="neutral"><h2>${de?"Nichts mehr verpassen":"Don't miss anything"}</h2><p>${de?"Raum Hub meldet sich auf deinem Handy, wenn du eine neue Aufgabe hast oder ein Treffen ansteht.":"Raum Hub can notify your phone about new tasks and meetings."}</p><div class="pushrow"><button type="button" class="btn primary" data-act="openPush">${de?"Push einschalten":"Turn on push"}</button><button type="button" class="btn" data-act="pushLater">${de?"Später":"Later"}</button></div></div>`}
+function pushSheet(){const de=S.lang==="de",P=S.push,h=head(de?"Einstellungen":"Settings",de?"Push Nachrichten":"Push notifications"),msg=`<p class="note" role="status"${S.pushMsg?"":" hidden"}>${esc(S.pushMsg||"")}</p>`;
+  if(!pushCan())return h+(pushIos()&&!pushApp()?`<div class="panel md"><p>${de?"Am iPhone geht Push nur in der installierten App:":"On iPhone push only works in the installed app:"}</p><ol>${(de?["Diese Seite in Safari öffnen.","Unten auf Teilen tippen, dann auf „Zum Home Bildschirm“.","Raum Hub über das neue Symbol öffnen und mit deinem Code anmelden.","Dort auf der Startseite „Push einschalten“ tippen."]:["Open this page in Safari.","Tap Share, then \"Add to Home Screen\".","Open Raum Hub from the new icon and log in with your code.","Tap \"Turn on push\" on the home page there."]).map(x=>`<li>${esc(x)}</li>`).join("")}</ol><p class="muted">${de?"Keinen Code mehr? Die Leitung schickt dir einen neuen.":"No code left? A leader sends you a new one."}</p></div>`:`<div class="panel"><p>${de?"Dieser Browser kann keine Push Nachrichten empfangen.":"This browser cannot receive push notifications."}</p></div>`);
+  if(Notification.permission==="denied")return h+`<div class="panel"><p>${de?"Du hast Mitteilungen für Raum Hub blockiert. Erlaube sie in den Einstellungen deines Geräts, am iPhone unter Einstellungen, Mitteilungen, Raum Hub. Öffne die App danach neu.":"Notifications for Raum Hub are blocked. Allow them in your device settings, then reopen the app."}</p></div>`;
+  if(!pushOn())return h+`<div class="panel md"><p>${de?"Du bekommst nur, was dich betrifft. Zwischen 22 und 8 Uhr bleibt es still, dann kommt alles gebündelt am Morgen.":"You only get what concerns you. It stays quiet from 10 pm to 8 am."}</p><button type="button" class="btn primary" data-act="pushOn" ${S.pushBusy?"disabled":""}>${S.pushBusy?(de?"Wird eingeschaltet…":"Turning on…"):(de?"Push einschalten":"Turn on push")}</button>${msg}<p class="muted">${de?"Zugestellt wird über den Dienst deines Geräts, zum Beispiel Apple oder Google. Der Inhalt ist auf dem Weg verschlüsselt.":"Delivered through your device's service, such as Apple or Google. The content is encrypted on the way."}</p></div>`;
+  return h+`<div class="panel"><h3>${de?"Was möchtest du bekommen?":"What do you want to get?"}</h3><div class="pushkinds">${PUSHKINDS.map(([k,d,e])=>`<label><input type="checkbox" data-act="pushPref" data-v="${k}" ${!P||P.prefs[k]?"checked":""} ${P?"":"disabled"}><span>${de?d:e}</span></label>`).join("")}</div><p class="muted">${de?"Ruhezeit 22 bis 8 Uhr. Gebetsanliegen kommen nie per Push.":"Quiet from 10 pm to 8 am. Prayer requests are never sent."}</p></div>
+  <div class="pushrow"><button type="button" class="btn" data-act="pushTest">${de?"Testnachricht schicken":"Send a test"}</button><button type="button" class="btn" data-act="pushStop">${de?"Auf diesem Gerät ausschalten":"Turn off on this device"}</button></div>${msg}`}
+function pushMsgSheet(){if(!canAll())return "";const de=S.lang==="de",l=D.members.filter(m=>m.active!==false&&m.id!==S.me);
+  return `${head("Push",de?"Nachricht an die Band":"Message to the band")}<form class="form" data-form="pushMsg"><div class="field full"><label class="label" for="pm-text">${de?"Nachricht, höchstens 300 Zeichen":"Message, 300 characters at most"}</label><textarea id="pm-text" name="text" rows="4" maxlength="300" required></textarea></div>
+  <div class="field full"><div class="label">${de?"An wen? Ohne Auswahl geht sie an alle.":"To whom? No selection means everyone."}</div><div class="attgrid">${l.map(m=>`<label class="attchip"><input type="checkbox" name="to" value="${esc(m.id)}">${esc(m.name)}</label>`).join("")}</div></div>
+  <p class="note full">${de?"Ankommen kann sie nur bei Leuten, die Push eingeschaltet haben. Zwischen 22 und 8 Uhr wartet sie bis zum Morgen.":"It only reaches people who turned on push. From 10 pm to 8 am it waits until the morning."}</p>
+  <div class="full"><button class="btn primary" type="submit">${de?"Senden":"Send"}</button></div></form>`}
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.open&&D){if(!/^#([ts]=|retreat$)/.test(e.data.open)){const k=String(e.data.open).slice(1);if(k==="dashboard"||k==="sessions"){S.view=k;S.sheet=null;render();refresh(true)}}else openLink(e.data.open)}});
 /* ---------- Retreat Plan (22.12.2026, Otis Wahl: Entwurf A) ----------
    Der Server liefert nur den Gesamtplan und den eigenen Plan. Text ist Markdown, jedes Zeichen läuft durch esc(). */
 const mdIn=s=>esc(String(s).replace(/\\([\\`*_{}\[\]()#+\-.!|>~])/g,"$1")).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
 const TEAMS={Produktion:"prod",Vocals:"voc",Visuals:"vis",Events:"ev",Songwriting:"song",Content:"cont"};
-const teamCls=c=>{const m=/^(Produktion|Vocals|Visuals|Events|Songwriting|Content)\b/.exec(c);return m&&c.length<40?` class="tm tm-${TEAMS[m[1]]}"`:""};
+const teamCls=c=>{const m=/^(Produktion|Vocals|Visuals|Events|Songwriting|Content)\b/.exec(c);if(m&&c.length<40)return ` class="tm tm-${/^Produktion.*\bab\b.*Vocals$/.test(c)?"both":TEAMS[m[1]]}"`;return /^(.{0,60} )?\*\*Block \d\*\*$/.test(c)?' class="tm tm-block"':""};
 const retTicks=()=>{try{const l=JSON.parse(LS.get("rw-retreat")||"[]");return Array.isArray(l)?l:[]}catch(e){return []}};
 const retItems=md=>String(md||"").split(/\r?\n/).map(l=>/^\s*- \[[ xX]\] (.*)$/.exec(l)).filter(Boolean).map(m=>m[1].trim());
 function mdHtml(md,ticks){const L=String(md||"").replace(/\r/g,"").split("\n"),out=[];let i=0,n=0;const on=ticks?retTicks():[];
@@ -392,7 +444,7 @@ function mdHtml(md,ticks){const L=String(md||"").replace(/\r/g,"").split("\n"),o
     if(!l.trim()){i++;continue}
     if((m=/^(#{1,4}) (.*)$/.exec(l))){out.push(`<h2>${mdIn(m[2])}</h2>`);i++;continue}
     if(/^\s*\|/.test(l)){const r=[];while(i<L.length&&/^\s*\|/.test(L[i]))r.push(cells(L[i++]));const hd=r[0],b=r.slice(1).filter(x=>!x.every(c=>/^:?-+:?$/.test(c)));
-      out.push(`<div class="mdt${hd.length>4?" wide":""}" tabindex="0"><table><thead><tr>${hd.map(c=>`<th scope="col"${teamCls(c)}>${mdIn(c)}</th>`).join("")}</tr></thead><tbody>${b.map(x=>`<tr>${x.map(c=>`<td${teamCls(c)}>${mdIn(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);continue}
+      out.push(`<div class="mdt${hd.length>4?hd[0]==="Person"?" grid5":" wide":""}" tabindex="0"><table><thead><tr>${hd.map(c=>`<th scope="col"${teamCls(c)}>${mdIn(c)}</th>`).join("")}</tr></thead><tbody>${b.map(x=>`<tr>${x.map((c,j)=>`<td${teamCls(c)||(c&&teamCls(hd[j]||""))}>${mdIn(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);continue}
     if(/^\s*- /.test(l)){const it=[];while(i<L.length&&/^\s*- /.test(L[i])){const c=/^\s*- \[([ xX])\] (.*)$/.exec(L[i]);
         if(c&&ticks){const tx=c[2].trim(),d=on.includes(tx);it.push(`<li class="mdc"><button type="button" class="check ${d?"done":""}" data-act="retTick" data-i="${n++}" aria-pressed="${d}" aria-label="${esc(tx.replace(/\*\*/g,""))}">${d?tick:""}</button><span${d?' class="struck"':""}>${mdIn(tx)}</span></li>`)}
         else it.push(`<li>${mdIn(c?c[2]:L[i].replace(/^\s*- /,""))}</li>`);i++}
@@ -553,7 +605,7 @@ const VIEWS={
 dashboard(){
   // 28.10.2026 Startseite nach Vorschlag 1: nur drei Fragen. Was ist neu? Was steht an? Was ist dringend?
   const de=S.lang==="de";
-  return `<figure class="heroimg" role="img" aria-label="Raum Worship"></figure><div class="dash dash3"><div class="dcol">
+  return `<figure class="heroimg" role="img" aria-label="Raum Worship"></figure>${pushHint()}<div class="dash dash3"><div class="dcol">
   ${feedPanel()||`<div class="panel feed feedempty" data-area="neutral"><div class="panel-head"><h2>${de?"Neu seit deinem letzten Besuch":"New since your last visit"}</h2></div><p class="empty">${de?"Nichts Neues. Alles gesehen.":"Nothing new."}</p><p class="muted feedfoot"><button type="button" class="link" data-act="feedHist">${de?"Verlauf der letzten 14 Tage ansehen":"Show the last 14 days"}</button></p></div>`}
   </div><div class="dcol">
   ${nextPanel()}
@@ -606,7 +658,7 @@ privacy(){return legalPage("privacy",false)},
 prayer(){return prayerPage()},
 more(){
   return `<div class="grid"><div class="panel"><div class="rows">${["projects","ideas","prayer","members","vision","money"].map(k=>`<div class="row"><button type="button" class="link" data-nav="${k}" style="display:flex;gap:10px;align-items:center;color:inherit">${icon(k)}${t(k)}</button></div>`).join("")}</div></div>
-  ${quickPanel()}<div class="panel"><h2>${S.lang==="de"?"Profilbild":"Profile picture"}</h2><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">${avatarHtml(me(),"big")}<label class="btn">${S.lang==="de"?"Bild auswählen":"Choose picture"}<input type="file" accept="image/*" data-act="avatarFile" hidden></label>${me().avatar?`<button type="button" class="btn" data-act="avatarRemove">${S.lang==="de"?"Entfernen":"Remove"}</button>`:""}</div><p class="note" style="margin-top:8px">${S.lang==="de"?"Wird automatisch quadratisch zugeschnitten und verkleinert.":"Cropped to a square and resized automatically."}</p></div><div class="panel"><h2>${t("settings")}</h2><p class="note">${t("installHint")}</p>${prayerConsentRow()}<button type="button" class="btn" data-act="logout">${t("logout")}</button></div>${legalLinks("morelegal")}</div>`}};
+  ${pushShow()?`<div class="panel"><div class="pushrow" style="margin-top:0">${pushEntry()}</div></div>`:""}${quickPanel()}<div class="panel"><h2>${S.lang==="de"?"Profilbild":"Profile picture"}</h2><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">${avatarHtml(me(),"big")}<label class="btn">${S.lang==="de"?"Bild auswählen":"Choose picture"}<input type="file" accept="image/*" data-act="avatarFile" hidden></label>${me().avatar?`<button type="button" class="btn" data-act="avatarRemove">${S.lang==="de"?"Entfernen":"Remove"}</button>`:""}</div><p class="note" style="margin-top:8px">${S.lang==="de"?"Wird automatisch quadratisch zugeschnitten und verkleinert.":"Cropped to a square and resized automatically."}</p></div><div class="panel"><h2>${t("settings")}</h2><p class="note">${t("installHint")}</p>${prayerConsentRow()}<button type="button" class="btn" data-act="logout">${t("logout")}</button></div>${legalLinks("morelegal")}</div>`}};
 
 /* ---------- sheets (detail panels) ---------- */
 // Offenes Detailfenster: Tastatur und Vorlesen bleiben darin (inert), beim Schließen geht der Fokus zurück zum Auslöser
@@ -620,7 +672,7 @@ function renderSheet(){
   const r=document.getElementById("sheetRoot");if(!S.sheet){r.innerHTML="";document.body.style.overflow="";sheetFocus(false);return}
   const html=SHEETS[S.sheet.type](S.sheet.id);if(!html){S.sheet=null;r.innerHTML="";document.body.style.overflow="";sheetFocus(false);return}
   const keep=r.querySelector(".sheet");const top=keep?keep.scrollTop:0;
-  r.innerHTML=`<div class="sheet-bg" data-act="closeBg"><div class="sheet${S.sheet.type==="session"?" wide":""}" role="dialog" aria-modal="true" tabindex="-1">${html}</div></div>`;
+  r.innerHTML=`<div class="sheet-bg" data-act="closeBg"><div class="sheet${S.sheet.type==="session"||S.sheet.type==="retreat"&&S.sheet.id==="all"?" wide":""}" role="dialog" aria-modal="true" tabindex="-1">${html}</div></div>`;
   r.querySelector(".sheet").scrollTop=top;sheetFocus(true,!keep);document.body.style.overflow="hidden";
 }
 const head=(eyebrow,title)=>`<div class="sheet-head"><div><div class="label">${esc(eyebrow)}</div><h1>${esc(title)}</h1></div><button type="button" class="x" data-act="close" aria-label="Schließen">✕</button></div>`;
@@ -638,6 +690,8 @@ function songFactsForm(s){const de=S.lang==="de",mt=s.meter||"",other=mt&&!METER
   <div class="field full"><span class="label">${t("lead")}</span><div class="ownpick">${s.leads.map(o=>`<span class="chip ownchip">${esc(nm(o))}<button type="button" class="chipx" data-act="leadDel" data-id="${esc(s.id)}" data-v="${esc(o)}" aria-label="${de?"entfernen":"remove"}">✕</button></span>`).join("")}<select data-act="leadAdd" data-id="${esc(s.id)}" aria-label="${de?"Lead hinzufügen":"Add lead"}"><option value="">+ ${de?"Lead hinzufügen":"Add lead"}</option>${D.members.filter(m=>m.active!==false&&!s.leads.includes(m.id)).sort((a,b)=>a.name.localeCompare(b.name)).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("")}</select></div></div>
   <div class="full" style="display:flex;gap:8px"><button class="btn primary" type="submit">${t("save")}</button><button type="button" class="btn" data-act="songEdit" data-id="${esc(s.id)}">${de?"Fertig":"Done"}</button></div></form>`}
 const SHEETS={
+push(){return pushSheet()},
+pushMsg(){return pushMsgSheet()},
 retreat(id){const r=D.retreat;if(!r)return "";const de=S.lang==="de",mine=id==="mine";if(mine&&!r.mine)return "";
   return `${head(r.title,mine?(de?"Dein Plan":"Your plan"):(de?"Gesamtplan":"Full plan"))}${mdHtml(mine?r.mine:r.all,mine)}
   ${mine?`<p class="note">${de?"Diesen Plan siehst in Raum Hub nur du. Deine Haken bleiben auf diesem Gerät.":"Only you see this plan in Raum Hub. Your ticks stay on this device."}</p>`:""}
@@ -693,7 +747,7 @@ task(id){
   ${canAll()?`<div><button type="button" class="btn small" data-act="taskDel" data-id="${esc(tk.id)}">${S.lang==="de"?"Aufgabe löschen":"Delete task"}</button></div>`:""}`},
 member(id){const m=mem(id);if(!m)return "";const tk=D.tasks.filter(x=>x.owners.includes(id)&&x.status!=="done");
   const mine=id===S.me;
-  return `${head(t("roles."+m.role)+(m.groups.length?" · "+m.groups.join(", "):""),m.name)}<div class="panel profile"><div class="profile-top">${avatarHtml(m,"xl")}<div class="grow"><div class="title" style="font-size:1.15rem">${esc(m.name)}</div>${m.full?`<div class="muted">${esc(m.full)}</div>`:""}${(m.skills||[]).length?`<div class="skills" style="margin-top:6px">${esc(m.skills.join(" · "))}</div>`:""}</div></div>${mine?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><label class="btn primary">${m.avatar?(S.lang==="de"?"Neues Bild hochladen":"Upload new picture"):(S.lang==="de"?"Bild hinzufügen":"Add picture")}<input type="file" accept="image/*" data-act="avatarFile" hidden></label>${m.avatar?`<button type="button" class="btn" data-act="avatarRemove">${S.lang==="de"?"Bild entfernen":"Remove picture"}</button>`:""}</div><p class="note" style="margin-top:8px">${S.lang==="de"?"Wird quadratisch zugeschnitten. Antippen vergrößert das Bild.":"Cropped to a square. Tap to enlarge."}</p>`:""}</div>${isLeader()?`<div class="panel" data-area="leitung"><h3 style="margin-bottom:6px">${S.lang==="de"?"Verwalten":"Manage"}</h3>${memberAdmin(m)}</div>`:""}${myPartsPanel(id)}<div class="panel"><h3 style="margin-bottom:6px">${t("tasks")}</h3><div class="rows">${tk.map(taskRow).join("")||`<p class="empty">${t("nothing")}</p>`}</div></div>`},
+  return `${head(t("roles."+m.role)+(m.groups.length?" · "+m.groups.join(", "):""),m.name)}<div class="panel profile"><div class="profile-top">${avatarHtml(m,"xl")}<div class="grow"><div class="title" style="font-size:1.15rem">${esc(m.name)}</div>${m.full?`<div class="muted">${esc(m.full)}</div>`:""}${(m.skills||[]).length?`<div class="skills" style="margin-top:6px">${esc(m.skills.join(" · "))}</div>`:""}</div></div>${mine?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><label class="btn primary">${m.avatar?(S.lang==="de"?"Neues Bild hochladen":"Upload new picture"):(S.lang==="de"?"Bild hinzufügen":"Add picture")}<input type="file" accept="image/*" data-act="avatarFile" hidden></label>${m.avatar?`<button type="button" class="btn" data-act="avatarRemove">${S.lang==="de"?"Bild entfernen":"Remove picture"}</button>`:""}</div><p class="note" style="margin-top:8px">${S.lang==="de"?"Wird quadratisch zugeschnitten. Antippen vergrößert das Bild.":"Cropped to a square. Tap to enlarge."}</p><div class="pushrow">${pushEntry()}</div>`:""}</div>${isLeader()?`<div class="panel" data-area="leitung"><h3 style="margin-bottom:6px">${S.lang==="de"?"Verwalten":"Manage"}</h3>${memberAdmin(m)}</div>`:""}${myPartsPanel(id)}<div class="panel"><h3 style="margin-bottom:6px">${t("tasks")}</h3><div class="rows">${tk.map(taskRow).join("")||`<p class="empty">${t("nothing")}</p>`}</div></div>`},
 newMember(){return isLeader()?`${head(t("members"),S.lang==="de"?"Neues Mitglied":"New member")}<div class="panel">${memberAdmin(null)}</div>`:""},
 newMeeting(){return meetingForm(null)},
 editMeeting(id){return meetingForm(id)},
@@ -745,8 +799,8 @@ async function boot(){
   if(LS.get("rw-token")&&!D){const c=cached();if(c){const at=LS.get("rw-data-at");setD(c);if(at)LS.set("rw-data-at",at)}}
   render();
   if(!LS.get("rw-token"))return;
-  if(D){refresh(true);loadFeed();return}
-  try{setD(await api("bootstrap"));render();loadFeed()}
+  if(D){refresh(true);loadFeed();setTimeout(pushRefresh,3000);return}
+  try{setD(await api("bootstrap"));render();loadFeed();setTimeout(pushRefresh,3000)}
   catch(e){if(e.code==="auth"){forget(true);render()}else{const g=document.getElementById("gate");g.innerHTML=`<div class="gatebox"><div class="mark">R</div><p>${t("offline")}</p><button class="btn" type="button" id="retryBoot">↻</button></div>`;document.getElementById("retryBoot").addEventListener("click",boot)}}
 }
 const typing=()=>!!document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!document.activeElement.matches("[type=checkbox],[type=file]");
@@ -797,7 +851,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 // SRV: letzter vom Server bestätigter Stand je Eintrag. Grundlage für Zurücknehmen und Zusammenführen.
 let SRV={};
 const LISTS={songs:()=>D.songs,tasks:()=>D.tasks,sessions:()=>D.sessions,projects:()=>D.projects,prayer:()=>D.prayer,invoices:()=>D.money.invoices};
-function setD(d){D=d;S.me=d.me.id;LS.set("rw-data-at",new Date().toISOString());SRV={};Object.keys(LISTS).forEach(k=>{SRV[k]=new Map((LISTS[k]()||[]).map(x=>[x.id,JSON.stringify(x)]))})}
+function setD(d){D=d;S.me=d.me.id;wantGo();LS.set("rw-data-at",new Date().toISOString());SRV={};Object.keys(LISTS).forEach(k=>{SRV[k]=new Map((LISTS[k]()||[]).map(x=>[x.id,JSON.stringify(x)]))})}
 const srv=(k,id)=>{const x=SRV[k]&&SRV[k].get(id);return x?JSON.parse(x):null};
 // Antwort des Servers übernehmen; die Anzeige erst, wenn keine weitere Änderung wartet (sonst springt sie kurz zurück)
 function got(k,obj){if(SRV[k])SRV[k].set(obj.id,JSON.stringify(obj));if(S.pend<=1)put(LISTS[k](),obj);else LATE.set(k+"|"+obj.id,[k,obj.id]);return obj}
@@ -903,6 +957,12 @@ document.addEventListener("click",e=>{
   if(act==="projLeadDel"){setProjLead(v,id,false);return}
   if(act==="newSong"){S.sheet={type:"newSong"};render();return}
   if(act==="openRetreat"){S.sheet=null;renderSheet();S.sheet={type:"retreat",id};render();return}
+  if(act==="openPush"){S.pushMsg="";S.sheet={type:"push"};render();if(pushOn())pushLoad().then(p=>{if(!p.on)return pushSync().then(pushLoad)}).then(()=>render()).catch(()=>{});return}
+  if(act==="openPushMsg"){S.pmSure=null;S.sheet={type:"pushMsg"};render();return}
+  if(act==="pushLater"){LS.set("rw-push-later",Date.now()+14*864e5);render();return}
+  if(act==="pushOn"){pushStart();return}
+  if(act==="pushStop"){pushOff().then(()=>{toast(S.lang==="de"?"Push ist aus":"Push is off");render()});return}
+  if(act==="pushTest"){api("pushTest").then(r=>{S.pushMsg=r.sent?(S.lang==="de"?"Unterwegs. Sie sollte gleich ankommen.":"On its way."):(S.lang==="de"?"Kein Gerät erreichbar. Schalte Push einmal aus und wieder ein.":"No device reachable. Turn push off and on again.");render()}).catch(e=>{S.pushMsg=e.message;render()});return}
   if(act==="editRetreat"){S.sheet={type:"editRetreat"};render();return}
   if(act==="retTick"){const x=retItems(D.retreat&&D.retreat.mine)[Number(i)];if(!x)return;const l=retTicks();LS.set("rw-retreat",JSON.stringify(l.includes(x)?l.filter(y=>y!==x):l.concat(x)));render();const b=document.querySelector(`[data-act="retTick"][data-i="${Number(i)}"]`);if(b)b.focus({preventScroll:true});return}
   if(act==="songEdit"){if(S.songEdit===id){const f=a.closest("form");if(f)discardForms(f.parentElement)}S.songEdit=S.songEdit===id?null:id;render();return}
@@ -980,7 +1040,7 @@ document.addEventListener("click",e=>{
   case "addPg":{const l=document.querySelector(".pg-list");if(l)l.insertAdjacentHTML("beforeend",pgRow({status:"open"}));return}
   case "addPt":{const l=document.querySelector(".pt-list");if(l)l.insertAdjacentHTML("beforeend",ptRow());return}
   case "avatarRemove":run(async()=>{const r=await api("setAvatar",{image:""});put(D.members,r)});return;
-  case "logout":discardForms();run(async()=>{try{await api("logout")}catch(_){}forget();S.sheet=null});return;
+  case "logout":discardForms();run(async()=>{try{if(LS.get("rw-push"))await pushOff();await api("logout")}catch(_){}forget();S.sheet=null});return;
   default:return}
   render();
 });
@@ -1003,6 +1063,7 @@ document.addEventListener("change",e=>{
   const co=e.target.closest("[data-act='partCo']");if(co&&D){const c=clone(song(co.dataset.id));c.parts[co.dataset.i].co=co.value?[co.value]:[];saveSong(c)}
 });
 document.addEventListener("input",e=>{if(e.target.id==="rt-md")S.retMd=e.target.value});
+document.addEventListener("change",e=>{const c=e.target.closest("[data-act='pushPref']");if(!c||!S.push)return;const was=S.push.prefs[c.dataset.v];S.push.prefs[c.dataset.v]=c.checked;api("pushPrefs",{prefs:S.push.prefs}).then(()=>toast(t("saved"))).catch(x=>{S.push.prefs[c.dataset.v]=was;toast(x.message);render()})});
 document.addEventListener("change",e=>{if(e.target.id!=="rt-file"||!e.target.files[0])return;e.target.files[0].text().then(x=>{S.retMd=x;const el=document.getElementById("rt-md");if(el)el.value=x})});
 document.addEventListener("submit",e=>{
   const f=e.target.closest("form[data-form]");if(!f)return;e.preventDefault();if(f.dataset.sent==="1")return;const fd=new FormData(f),id=f.dataset.id;
@@ -1015,7 +1076,7 @@ function submitForm(f,fd,id,e){
     // visible feedback while the backend checks the code and loads the data (takes a few seconds)
     if(btn){if(btn.disabled)return;btn.disabled=true;btn.innerHTML=`<span class="spin" aria-hidden="true"></span> ${S.lang==="de"?"Wird angemeldet…":"Signing in…"}`}if(bar)bar.hidden=false;
     const reset=()=>{if(btn){btn.disabled=false;btn.textContent=t("login")}if(bar)bar.hidden=true};
-    api("login",{member:fd.get("member"),code:fd.get("code")}).then(r=>{if(LS.get("rw-owner")!==r.data.me.id)dropAllDrafts();LS.set("rw-owner",r.data.me.id);LS.set("rw-token",r.token);LS.set("rw-member",r.data.me.id);setD(r.data);render();loadFeed()}).catch(x=>{reset();err.textContent=x.message});return}
+    api("login",{member:fd.get("member"),code:fd.get("code")}).then(r=>{if(LS.get("rw-owner")!==r.data.me.id)dropAllDrafts();LS.set("rw-owner",r.data.me.id);LS.set("rw-token",r.token);LS.set("rw-member",r.data.me.id);setD(r.data);render();loadFeed();pushRefresh(true)}).catch(x=>{reset();err.textContent=x.message});return}
   case "editP":{const tx=String(fd.get("text")||"").trim();if(!tx)return;run(async()=>{const np=await api("editPrayer",{id,text:tx,ref:String(fd.get("ref")||"")});got("prayer",np);S.editP=null;toast(t("saved"))});return}
   case "taskTitle":{const ti=String(fd.get("title")||"").trim();const c=clone(task(id));if(!ti||c.title===ti)return;c.title=ti;saveTask(c).then(ok=>ok&&toast(t("saved")));return}
   case "meeting":{const ex=id?clone(sess(id)):null,kind=ex?(ex.kind||""):String(fd.get("kind")||""),date=String(fd.get("date")||""),title=String(fd.get("title")||"").trim(),inv=fd.getAll("inv");if(!date)return;
@@ -1044,6 +1105,9 @@ function submitForm(f,fd,id,e){
     const nid=id||(nam.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z0-9]+/g,"").slice(0,20)||"m")+"_"+Date.now().toString(36).slice(-4);
     run(async()=>{put(D.members,await api("saveMember",{member:Object.assign({},m||{active:true,perms:[]},ch,{id:nid})}));if(!m)S.sheet={type:"member",id:nid};toast(m?t("saved"):(S.lang==="de"?"Angelegt. Jetzt einladen.":"Created. Now send the invite."),m?2200:4000)});return}
   case "project":{const c=clone(D.projects.find(x=>x.id===id)),ti=String(fd.get("title")||"").trim();if(!ti)return;c.title=ti;c.when=String(fd.get("when")||"").trim();c.note=String(fd.get("note")||"").trim();S.projEdit=null;saveProject(c).then(ok=>ok&&toast(t("saved")));return}
+  case "pushMsg":{const de=S.lang==="de",text=String(fd.get("text")||"").trim(),to=fd.getAll("to"),btn=f.querySelector("[type=submit]"),n=to.length||D.members.filter(m=>m.active!==false&&m.id!==S.me).length;if(!text)return;
+    const sig=text+"|"+to.join();if(S.pmSure!==sig){S.pmSure=sig;btn.textContent=de?`Wirklich an ${n} ${n===1?"Person":"Leute"} senden?`:`Really send to ${n}?`;return}
+    S.pmSure=null;run(async()=>{const r=await api("pushSend",{text,to:to.length?to:"all"});S.sheet=null;toast(de?`${r.quiet?"Geht um 8 Uhr raus. ":""}Erreicht ${r.reach} von ${r.total}.`:`${r.quiet?"Goes out at 8 am. ":""}Reaches ${r.reach} of ${r.total}.`,6000)});return}
   case "retreat":{const de=S.lang==="de",x=splitRetreat(S.retMd),n=Object.keys(x.own).length;if(!x.all||!n){toast(de?"Der Text braucht einen Gesamtplan und mindestens einen Namen.":"The text needs a full plan and at least one name.",4000);return}
     const g=k=>String(fd.get(k)||"").trim();run(async()=>{D.retreat=await api("saveRetreat",{retreat:Object.assign({title:g("title"),date:g("date"),end:g("end"),time:g("time"),place:g("place")},x)});S.retMd="";S.sheet=null;toast(`${n} ${de?"Pläne gespeichert":"plans saved"}${x.missing.length?`. ${de?"Ohne Zugang":"No access"}: ${x.missing.join(", ")}`:""}`,6000)});return}
   case "newProject":{const ti=String(fd.get("title")||"").trim();if(!ti)return;const p={id:"p"+Date.now().toString(36),title:ti,when:String(fd.get("when")||"").trim(),note:""};saveProject(p).then(ok=>ok&&toast(t("saved")));return}

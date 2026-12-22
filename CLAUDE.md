@@ -24,6 +24,7 @@ Team App der Band Raum Worship: Songs, Parts, Aufgaben, Treffen, Projekte. PWA a
 | Rechte | App: `canAll`, `canProj`, `canSongs`; Server: `canAll_`, `canProj_`, `need_` |
 | Alle Schreibaktionen | `worker/worker.js`, `ACTIONS` |
 | Datenbank lesen und schreiben | `worker/worker.js`, Abschnitt `Worker Kern` |
+| Push Nachrichten | `worker/worker.js`: `notify_` und `drop_` in den Aktionen, Abschnitt `Push`; `app.js`: Abschnitt `Push Nachrichten`; `sw.js` |
 | Lesezugang der Coach App | `worker/worker.js`, `RaumFeed`; App: `#t=<id>` |
 | Nur alte Editor Funktionen (Umzug, Rückweg) | `worker/worker.js`, `setup` bis `weeklyBackup` |
 
@@ -43,6 +44,7 @@ Der Worker führt früheren Apps Script Code aus und bildet die Google Dienste n
 ## Testen
 - `WSRC=worker/worker.js node --test --test-reporter=dot tests/raumhub-login-test.mjs`
 - `node --test --test-reporter=dot tests/server-22-12.test.mjs`
+- `node --test --test-reporter=dot tests/push.test.mjs` (Push: Empfänger, Ruhezeit, Bündeln, Erinnerungen)
 - `node --test --test-reporter=dot tests/browser-22-12.test.mjs` (echter Worker Code, erfundene Mitglieder, braucht Playwright, Pfad über `PW`)
 
 Aktueller Stand und Offenes stehen nicht hier, sondern im Projekt OTI HQ: "claude/14-12-2026 raumhub-stand.md". Diese Datei nur ändern, wenn sich der Aufbau ändert.

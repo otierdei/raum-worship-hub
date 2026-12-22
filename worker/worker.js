@@ -335,6 +335,18 @@ function memberByToken_(token) {
   return m;
 }
 const isLeader_ = m => m.role === "leader";
+/* Push Meldungen (22.12.2026): Aktionen merken hier nur vor, wer was erfahren soll. Verschickt wird erst nach dem Speichern (pushAfter_).
+   Nie Inhalte aus Gebet und Impulse. ref = Bezug, damit Überholtes vor dem Versand wieder verschwindet. */
+let PUSH_ = { items: [], drops: [], req: null };
+function notify_(ids, kind, ref, title, body, url) {
+  arr_(ids).map(String).filter((x, i, a) => x && a.indexOf(x) === i).forEach(id => PUSH_.items.push({ member: id, kind: kind, ref: ref, title: String(title).slice(0, 90), body: String(body || "").slice(0, 300), url: url }));
+}
+function drop_(ref, keep) { PUSH_.drops.push({ ref: ref, keep: keep || [] }); }
+const pDay_ = d => { const x = new Date(String(d).slice(0, 10) + "T12:00:00Z"); return isNaN(x) ? "" : new Intl.DateTimeFormat("de-DE", { weekday: "short", day: "numeric", month: "long", timeZone: "UTC" }).format(x); };
+const pToday_ = off => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(new Date(Date.now() + (off || 0) * 864e5));
+const pSess_ = s => s.kind === "leitung" ? "Leiter Treffen" : String(s.title || "") || "Creative Session";
+const pWhen_ = s => [pDay_(s.date), s.time, s.place].filter(Boolean).join(", ");
+const pAud_ = (s, members) => members.filter(m => m.active !== false && m.active !== 0 && (s.kind === "leitung" ? m.role === "leader" : s.kind === "gruppe" ? arr_(s.invited).indexOf(m.id) >= 0 : true)).map(m => String(m.id));
 const PRAYER_KINDS = ["impuls", "vers", "anliegen", "dank"];
 const PRAYER_EMOJI = ["🙏", "🙌", "❤️", "🔥", "🫶", "✨"];
 const canAll_ = m => m.role === "leader" || m.role === "middle";
@@ -613,6 +625,8 @@ const ACTIONS = {
     t.status = cleanStatus_(t.status);
     put_("tasks", stamp_(t, me));
     log_(me, cur ? "update" : "create", "tasks", t.id, t.title + " · " + t.status);
+    drop_("t:" + t.id, t.status === "done" ? [] : t.owners);
+    if (t.status !== "done") notify_(t.owners.filter(o => o !== me.id && !(cur && arr_(cur.owners).indexOf(o) >= 0)), "task", "t:" + t.id, "Neue Aufgabe für dich", t.title + (t.due ? " · bis " + pDay_(t.due) : ""), "#t=" + t.id);
     return t;
   },
   commentTask: (b, me) => {
@@ -623,6 +637,7 @@ const ACTIONS = {
     t.comments = (t.comments || []).concat([{ by: me.id, text: text, at: now_().slice(0, 10) }]);
     put_("tasks", stamp_(t, me));
     log_(me, "comment", "tasks", t.id, text.slice(0, 60));
+    notify_(arr_(t.owners).filter(o => o !== me.id), "comment", "t:" + t.id, "Kommentar: " + t.title, me.name + ": " + text.slice(0, 160), "#t=" + t.id);
     return t;
   },
   // 02.11.2026 (Markus): eigene Kommentare bearbeiten und löschen, die Leitung darf fremde löschen
@@ -649,7 +664,7 @@ const ACTIONS = {
     log_(me, "deleteComment", "tasks", t.id, "");
     return t;
   },
-  deleteTask: (b, me) => { need_(canAll_(me)); const t = get_("tasks", b.id); need_(!!t && seesTask_(t, me), "Aufgabe nicht gefunden."); del_("tasks", b.id); log_(me, t.vis === "leaders" ? "deletePrivate" : "delete", "tasks", b.id, ""); return { done: true }; },
+  deleteTask: (b, me) => { need_(canAll_(me)); const t = get_("tasks", b.id); need_(!!t && seesTask_(t, me), "Aufgabe nicht gefunden."); del_("tasks", b.id); drop_("t:" + b.id); log_(me, t.vis === "leaders" ? "deletePrivate" : "delete", "tasks", b.id, ""); return { done: true }; },
 
   /* sessions */
   // leaders can remove a meeting that was created by mistake, as long as no protocol exists yet
@@ -660,6 +675,8 @@ const ACTIONS = {
     need_(!s.pdf && !(s.proto && s.proto.groups && s.proto.groups.some(g => g.note || (g.items || []).length)), "Zu diesem Treffen gibt es schon ein Protokoll.");
     del_("sessions", s.id);
     log_(me, isLeitung_(s) ? "deletePrivate" : "delete", "sessions", s.id, "");
+    drop_("s:" + s.id);
+    if (s.date >= pToday_()) notify_(pAud_(s, readAll_("members")).filter(x => x !== me.id), "meet", "sx:" + s.id, "Abgesagt: " + pSess_(s), pWhen_(s), "#sessions");
     return { done: true };
   },
   rsvp: (b, me) => {
@@ -696,6 +713,13 @@ const ACTIONS = {
     s.rsvp = cur ? (cur.rsvp || {}) : {};
     put_("sessions", stamp_(s, me));
     log_(me, cur ? "update" : "create", "sessions", s.id, s.date);
+    if (s.date >= pToday_()) {
+      const aud = pAud_(s, readAll_("members")).filter(x => x !== me.id), had = cur ? pAud_(cur, readAll_("members")) : [];
+      const moved = !!cur && ["date", "time", "place"].some(k => String(cur[k] || "") !== String(s[k] || ""));
+      if (moved || !cur) drop_("s:" + s.id); else drop_("s:" + s.id, aud);
+      notify_(aud.filter(x => had.indexOf(x) < 0), "meet", "s:" + s.id, "Neues Treffen: " + pSess_(s), pWhen_(s), "#s=" + s.id);
+      if (moved) notify_(aud.filter(x => had.indexOf(x) >= 0), "meet", "s:" + s.id, "Geändert: " + pSess_(s), pWhen_(s), "#s=" + s.id);
+    } else drop_("s:" + s.id);
     return s;
   },
   // protocol written in the app: saves the session protocol and turns every task row into a real task in one step
@@ -730,6 +754,7 @@ const ACTIONS = {
       const vis = isLeitung_(cur) && own.every(o => leaders.indexOf(o) >= 0) ? "leaders" : "";
       const t = { id: "t" + Date.now() + "_" + i, title: title, owners: own, due: due, status: "open", prio: "mid", link: { type: "session", id: cur.id }, subs: [], comments: [], links: [], vis: vis };
       put_("tasks", stamp_(t, me));
+      notify_(own.filter(o => o !== me.id), "task", "t:" + t.id, "Neue Aufgabe für dich", t.title + (t.due ? " · bis " + pDay_(t.due) : ""), "#t=" + t.id);
       made.push(t);
     });
     log_(me, "saveProtocol", "sessions", cur.id, made.length + " neue Aufgaben");
@@ -976,6 +1001,30 @@ const ACTIONS = {
     log_(me, b.done ? "projectDone" : "projectReopen", "projects", id, p.title);
     return { done: l };
   },
+  // Push: hier nur Anmeldung und Eingaben prüfen, den Rest erledigt pushAfter_
+  pushState: (b, me) => { PUSH_.req = { op: "state", id: me.id, endpoint: String(b.endpoint || "").slice(0, 1000) }; return {}; },
+  pushSub: (b, me) => {
+    const s = obj_(b.sub), k = obj_(s.keys);
+    need_(pushHostOk_(s.endpoint) && /^[A-Za-z0-9_-]{80,100}$/.test(String(k.p256dh || "")) && /^[A-Za-z0-9_-]{20,30}$/.test(String(k.auth || "")), "Dieses Gerät kann keine Push Nachrichten empfangen.");
+    PUSH_.req = { op: "sub", id: me.id, tok: sha_(b.token), endpoint: s.endpoint, p256dh: k.p256dh, auth: k.auth, old: String(b.old || "").slice(0, 1000) };
+    return {};
+  },
+  pushUnsub: (b, me) => { PUSH_.req = { op: "unsub", id: me.id, endpoint: String(b.endpoint || "").slice(0, 1000) }; return {}; },
+  pushPrefs: (b, me) => { const p = obj_(b.prefs), v = {}; PUSH_KINDS_.forEach(k => { v[k] = p[k] !== false; }); PUSH_.req = { op: "prefs", id: me.id, prefs: v }; return {}; },
+  pushTest: (b, me) => { PUSH_.req = { op: "test", id: me.id }; return {}; },
+  // eigene Nachricht: Leitung und Leitung Social Media (Otis Entscheidung 22.12.2026)
+  pushSend: (b, me) => {
+    need_(canAll_(me), "Nachrichten verschickt nur die Leitung.");
+    const text = String(b.text || "").trim();
+    need_(text && text.length <= 300, "Die Nachricht braucht Text, höchstens 300 Zeichen.");
+    const act = readAll_("members").filter(m => m.active !== false).map(m => m.id);
+    const to = (b.to === "all" ? act : arr_(b.to).map(String)).filter((x, i, a) => act.indexOf(x) >= 0 && a.indexOf(x) === i && x !== me.id);
+    need_(to.length > 0, "Wähle mindestens eine Person aus.");
+    notify_(to, "msg", "m:" + Utilities.getUuid(), "Nachricht von " + me.name, text, "#dashboard");
+    log_(me, "pushSend", "push", "", "an " + to.length);
+    PUSH_.req = { op: "send", id: me.id, to: to };
+    return {};
+  },
   saveRetreat: (b, me) => {
     need_(isLeader_(me), "Den Retreat Plan pflegt nur die Leitung.");
     const r = obj_(b.retreat), own = {}, ids = readAll_("members").map(m => m.id);
@@ -988,7 +1037,10 @@ const ACTIONS = {
     });
     need_(Object.keys(own).length > 0, "Es fehlen die persönlichen Pläne.");
     const v = { title: String(r.title).trim().slice(0, 80), date: r.date, end: r.end, time: String(r.time || "").slice(0, 40), place: String(r.place || "").slice(0, 80), all: r.all, own: own, missing: arr_(r.missing).slice(0, 40).map(x => String(x).slice(0, 40)) };
+    const old = obj_(setting_("retreat")), oldOwn = obj_(old.own);
     setting_("retreat", v);
+    drop_("r");
+    if (v.end >= pToday_()) notify_(Object.keys(own).filter(x => x !== me.id && (own[x] !== oldOwn[x] || v.all !== old.all || v.date !== old.date || v.time !== old.time || v.place !== old.place)), "meet", "r", old.date === v.date ? "Dein Retreat Plan wurde aktualisiert" : "Dein Retreat Plan ist da", v.title + ", " + pWhen_(v), "#retreat");
     log_(me, "saveRetreat", "retreat", "", Object.keys(own).length + " Pläne");
     return retreatFor_(me, v);
   },
@@ -1337,7 +1389,11 @@ const W_TABLES_ = Object.keys(FIELDS).filter(t => t !== "log");
 const W_INIT_SQL_ = [
   "CREATE TABLE IF NOT EXISTS \"meta\" (\"k\" TEXT PRIMARY KEY, \"v\" INTEGER)",
   "INSERT OR IGNORE INTO \"meta\" (\"k\",\"v\") VALUES ('ver', 0)",
-  "CREATE TABLE IF NOT EXISTS \"cache\" (\"k\" TEXT PRIMARY KEY, \"v\" TEXT, \"exp\" INTEGER)"
+  "CREATE TABLE IF NOT EXISTS \"cache\" (\"k\" TEXT PRIMARY KEY, \"v\" TEXT, \"exp\" INTEGER)",
+  "CREATE TABLE IF NOT EXISTS push_subs (endpoint TEXT PRIMARY KEY, member TEXT NOT NULL, tok TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, at INTEGER NOT NULL)",
+  "CREATE TABLE IF NOT EXISTS push_prefs (member TEXT PRIMARY KEY, v TEXT NOT NULL)",
+  "CREATE TABLE IF NOT EXISTS push_config (k TEXT PRIMARY KEY, v TEXT NOT NULL)",
+  "CREATE TABLE IF NOT EXISTS push_outbox (id INTEGER PRIMARY KEY AUTOINCREMENT, member TEXT NOT NULL, kind TEXT NOT NULL, ref TEXT, title TEXT NOT NULL, body TEXT, url TEXT, at INTEGER NOT NULL, claim TEXT, sent INTEGER)"
 ];
 const W_GUARD_ = "(SELECT \"v\" FROM \"meta\" WHERE \"k\" = 'ver') = ?";
 function wPlan_(text) { let a = ""; try { a = String(JSON.parse(text).action || ""); } catch (e) {} return { avatars: a === "setAvatar" || a === "getAvatar", log: a === "feed" }; }
@@ -1377,6 +1433,7 @@ function wProcess_(snap, text, env) {
   REQ_ = { book: shimBook_(sheets), env: env || {}, cache, ops: [] };
   for (const k in W_DOCS_) delete W_DOCS_[k];
   BOOK_ = null; SHEETS_ = {}; // pro Anfrage frisch
+  PUSH_ = { items: [], drops: [], req: null };
   if (typeof wEnvIds_ === "function") wEnvIds_(env || {}); // öffentliche Fassung: Drive IDs aus Cloudflare Variablen
   const out = doPost({ postData: { contents: text } }).s;
   const st = [], book = REQ_.book;
@@ -1417,13 +1474,13 @@ function wProcess_(snap, text, env) {
   if (st.length) st.unshift({ sql: "UPDATE \"meta\" SET \"v\" = ? WHERE \"k\" = 'ver' AND \"v\" = ?", params: [mark, snap.ver] });
   const ops = REQ_.ops;
   REQ_ = null;
-  return { out, statements: st, ops };
+  return { out, statements: st, ops, push: PUSH_ };
 }
 // Platzhalter durch die Ergebnisse von Apps Script ersetzen (in Antwort und Schreibanweisungen)
 function wFill_(r, results) {
   const rep = x => typeof x === "string" && x.indexOf("@@RWF") >= 0
     ? x.replace(/@@RWF(\d+)_(id|name|mime|data)@@/g, (m, i, f) => { const v = results[Number(i)]; if (!v || v[f] === undefined) throw new Error("Dateiauftrag ohne Ergebnis"); return String(v[f]); }) : x;
-  return { out: rep(r.out), statements: r.statements.map(s => ({ sql: s.sql, params: s.params.map(rep) })), ops: r.ops };
+  return { out: rep(r.out), statements: r.statements.map(s => ({ sql: s.sql, params: s.params.map(rep) })), ops: r.ops, push: r.push };
 }
 
 /* ---------------- Lesezugang für Otis Coach App (07.12.2026, Otis Ja) ----------------
@@ -1471,6 +1528,215 @@ export class RaumFeed extends WorkerEntrypoint {
   }
 }
 
+/* ---------------- Push (22.12.2026, Otis Ja) ----------------
+   Versand nach RFC 8291 und RFC 8292, übernommen aus der Coach App (worker/src/webpush.js). Der Schlüssel entsteht beim ersten Mal
+   von selbst und bleibt in push_config. Abos hängen an der Anmeldung: abgemeldet, abgelaufen oder deaktiviert heißt keine Nachricht. */
+const { newVapidKeys, sendPush } = (() => {
+const te = new TextEncoder();
+
+function b64u(bytes) {
+  let s = "";
+  const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function unb64u(str) {
+  const s = String(str).replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/");
+  const bin = atob(s + "===".slice((s.length + 3) % 4));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function concat(...parts) {
+  const len = parts.reduce((n, p) => n + p.length, 0);
+  const out = new Uint8Array(len);
+  let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+async function hmac(key, data) {
+  const k = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", k, data));
+}
+
+/* ---------- keys ---------- */
+async function newVapidKeys() {
+  const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const jwk = await crypto.subtle.exportKey("jwk", kp.privateKey);
+  const pub = new Uint8Array(await crypto.subtle.exportKey("raw", kp.publicKey));
+  return { privateJwk: { kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y, d: jwk.d }, publicKey: b64u(pub) };
+}
+function rawPubToJwk(raw) {
+  return { kty: "EC", crv: "P-256", x: b64u(raw.slice(1, 33)), y: b64u(raw.slice(33, 65)) };
+}
+
+/* ---------- RFC 8291 payload encryption ---------- */
+// opts.asKeys / opts.salt only for tests (fixed values from the RFC test vector)
+async function encryptPayload(plaintext, p256dh, auth, opts = {}) {
+  const uaPublic = typeof p256dh === "string" ? unb64u(p256dh) : p256dh;
+  const authSecret = typeof auth === "string" ? unb64u(auth) : auth;
+  if (uaPublic.length !== 65 || uaPublic[0] !== 4) throw new Error("bad p256dh key");
+  if (authSecret.length < 16) throw new Error("bad auth secret");
+
+  let asPrivate, asPublic;
+  if (opts.asKeys) {
+    const pub = unb64u(opts.asKeys.publicKey);
+    asPrivate = await crypto.subtle.importKey("jwk", { ...rawPubToJwk(pub), d: opts.asKeys.privateKey, ext: true },
+      { name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"]);
+    asPublic = pub;
+  } else {
+    const kp = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+    asPrivate = kp.privateKey;
+    asPublic = new Uint8Array(await crypto.subtle.exportKey("raw", kp.publicKey));
+  }
+  const uaKey = await crypto.subtle.importKey("raw", uaPublic, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const ecdhSecret = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: uaKey }, asPrivate, 256));
+
+  const prkKey = await hmac(authSecret, ecdhSecret);
+  const keyInfo = concat(te.encode("WebPush: info\0"), uaPublic, asPublic, new Uint8Array([1]));
+  const ikm = (await hmac(prkKey, keyInfo)).slice(0, 32);
+
+  const salt = opts.salt ? unb64u(opts.salt) : crypto.getRandomValues(new Uint8Array(16));
+  const prk = await hmac(salt, ikm);
+  const cek = (await hmac(prk, te.encode("Content-Encoding: aes128gcm\0\x01"))).slice(0, 16);
+  const nonce = (await hmac(prk, te.encode("Content-Encoding: nonce\0\x01"))).slice(0, 12);
+
+  const body = typeof plaintext === "string" ? te.encode(plaintext) : plaintext;
+  const record = concat(body, new Uint8Array([2]));             // last record, no padding
+  const rs = 4096;
+  if (record.length + 16 > rs) throw new Error("payload too large");
+  const aes = await crypto.subtle.importKey("raw", cek, { name: "AES-GCM" }, false, ["encrypt"]);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, aes, record));
+
+  const header = new Uint8Array(21);
+  header.set(salt, 0);
+  new DataView(header.buffer).setUint32(16, rs);
+  header[20] = asPublic.length;
+  return concat(header, asPublic, ct);
+}
+
+/* ---------- RFC 8292 VAPID ---------- */
+const jwtCache = new Map();   // audience -> {jwt, exp}; Apple asks not to refresh more than once per hour
+async function vapidAuth(endpoint, vapid, subject, now = Math.floor(Date.now() / 1000)) {
+  const aud = new URL(endpoint).origin;
+  const hit = jwtCache.get(aud);
+  if (hit && hit.exp - now > 3600) return `vapid t=${hit.jwt}, k=${vapid.publicKey}`;
+  const exp = now + 12 * 3600;
+  const head = b64u(te.encode(JSON.stringify({ typ: "JWT", alg: "ES256" })));
+  const claims = b64u(te.encode(JSON.stringify({ aud, exp, sub: subject })));
+  const key = await crypto.subtle.importKey("jwk", { ...vapid.privateJwk, ext: true }, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, te.encode(head + "." + claims)));
+  const jwt = head + "." + claims + "." + b64u(sig);   // WebCrypto gives raw r||s, which is what JWS ES256 needs
+  jwtCache.set(aud, { jwt, exp });
+  return `vapid t=${jwt}, k=${vapid.publicKey}`;
+}
+
+/* ---------- send one push ---------- */
+async function sendPush(sub, payload, vapid, subject, { ttl = 86400, urgency = "high", topic } = {}) {
+  const body = await encryptPayload(JSON.stringify(payload), sub.keys.p256dh, sub.keys.auth);
+  const headers = {
+    "Content-Encoding": "aes128gcm",
+    "Content-Type": "application/octet-stream",
+    "TTL": String(ttl),
+    "Urgency": urgency,
+    "Authorization": await vapidAuth(sub.endpoint, vapid, subject),
+  };
+  if (topic) headers.Topic = topic;
+  const r = await fetch(sub.endpoint, { method: "POST", headers, body });
+  let text = "";
+  if (!r.ok) { try { text = (await r.text()).slice(0, 300); } catch (e) {} }
+  return { status: r.status, ok: r.status >= 200 && r.status < 300, gone: r.status === 404 || r.status === 410, text };
+}
+return { newVapidKeys, sendPush };
+})();
+const PUSH_KINDS_ = ["task", "comment", "meet", "remind", "msg"], PUSH_FROM_ = 8, PUSH_TO_ = 22, PUSH_GAP_ = 9 * 60000, PUSH_KEEP_ = 2 * 864e5;
+const pushHostOk_ = u => { try { const x = new URL(String(u)); return x.protocol === "https:" && !x.port && !x.username && String(u).length < 1000 && /^(fcm\.googleapis\.com|jmt17\.google\.com|([a-z0-9-]+\.)*push\.apple\.com|([a-z0-9-]+\.)*push\.services\.mozilla\.com|([a-z0-9-]+\.)*notify\.windows\.com)$/.test(x.hostname); } catch (e) { return false; } };
+const pushHour_ = () => Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
+const pushQuiet_ = () => { const h = pushHour_(); return h < PUSH_FROM_ || h >= PUSH_TO_; };
+async function pushQ_(env, list) { return (await env.DB.batch(list.map(([sql, ...p]) => p.length ? env.DB.prepare(sql).bind(...p) : env.DB.prepare(sql)))).map((r, i) => /^SELECT/.test(list[i][0]) ? r.results || [] : r.meta || {}); }
+async function pushVapid_(env) {
+  let [r] = await pushQ_(env, [["SELECT v FROM push_config WHERE k = 'vapid'"]]);
+  if (!r.length) { await pushQ_(env, [["INSERT OR IGNORE INTO push_config (k, v) VALUES ('vapid', ?)", JSON.stringify(await newVapidKeys())]]); [r] = await pushQ_(env, [["SELECT v FROM push_config WHERE k = 'vapid'"]]); }
+  return JSON.parse(r[0].v);
+}
+// nur Geräte mit gültiger Anmeldung eines aktiven Mitglieds
+async function pushSubs_(env) {
+  const [subs, mem] = await pushQ_(env, [["SELECT * FROM push_subs"], ["SELECT id, active, token_hashes FROM members"]]), live = {}, by = {}, dead = [];
+  mem.forEach(m => { if (m.active !== 0 && m.active !== false && m.active !== "FALSE") live[m.id] = arr_(wJson_(m.token_hashes, [])).filter(tokLive_).map(tokHash_); });
+  subs.forEach(s => { if (live[s.member] && live[s.member].indexOf(s.tok) >= 0) (by[s.member] = by[s.member] || []).push(s); else dead.push(s); });
+  if (dead.length) await pushQ_(env, dead.map(s => ["DELETE FROM push_subs WHERE endpoint = ? AND tok = ?", s.endpoint, s.tok]));
+  return by;
+}
+async function pushPrefs_(env) { const [r] = await pushQ_(env, [["SELECT * FROM push_prefs"]]), o = {}; r.forEach(x => { o[x.member] = wJson_(x.v, {}); }); return o; }
+async function pushOut_(env, subs, msg) { // an alle Geräte einer Person
+  const vapid = await pushVapid_(env); let ok = 0, again = 0;
+  await Promise.all(subs.map(async s => {
+    try {
+      const r = await sendPush({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, msg, vapid, "mailto:raumworship@gmail.com", { ttl: 43200 });
+      if (r.ok) ok++; else if (r.gone) await pushQ_(env, [["DELETE FROM push_subs WHERE endpoint = ?", s.endpoint]]); else { if (r.status === 429 || r.status >= 500) again++; console.error("push", r.status, r.text); }
+    } catch (e) { again++; console.error("push", e && e.message); }
+  }));
+  return { ok, again };
+}
+async function pushAfter_(env, p) {
+  const q = p.drops.map(d => ["DELETE FROM push_outbox WHERE claim IS NULL AND ref = ?" + d.keep.map(() => " AND member <> ?").join(""), d.ref, ...d.keep]);
+  if (p.items.length) {
+    const by = await pushSubs_(env), prefs = await pushPrefs_(env), now = Date.now();
+    p.items.filter(x => by[x.member] && (prefs[x.member] || {})[x.kind] !== false).forEach(x => q.push(["INSERT INTO push_outbox (member, kind, ref, title, body, url, at) VALUES (?,?,?,?,?,?,?)", x.member, x.kind, x.ref, x.title, x.body, x.url, now]));
+  }
+  if (q.length) await pushQ_(env, q);
+  if (p.items.length) await pushFlush_(env);
+}
+// Wer gerade erst etwas bekommen hat, bekommt den Rest gebündelt. Nachrichten der Leitung warten nicht, außer in der Ruhezeit.
+async function pushFlush_(env) {
+  if (pushQuiet_()) return;
+  const now = Date.now(), [open, last] = await pushQ_(env, [["SELECT member, kind FROM push_outbox WHERE claim IS NULL AND at > ?", now - PUSH_KEEP_], ["SELECT member, MAX(sent) AS t FROM push_outbox WHERE sent IS NOT NULL GROUP BY member"]]);
+  if (!open.length) return;
+  const seen = {}, due = {}; last.forEach(x => { seen[x.member] = Number(x.t); });
+  open.forEach(x => { if (x.kind === "msg" || !(now - (seen[x.member] || 0) < PUSH_GAP_)) due[x.member] = 1; });
+  const by = await pushSubs_(env);
+  for (const m of Object.keys(due)) {
+    const claim = crypto.randomUUID(); // reservieren, damit nichts doppelt rausgeht
+    const [, l] = await pushQ_(env, [["UPDATE push_outbox SET claim = ?, sent = ? WHERE member = ? AND claim IS NULL AND at > ?", claim, now, m, now - PUSH_KEEP_], ["SELECT * FROM push_outbox WHERE claim = ? ORDER BY id", claim]]);
+    if (!l.length || !by[m]) continue;
+    const one = l[0], msg = l.length === 1 ? { title: one.title, body: one.body || "", url: one.url, tag: one.ref } :
+      { title: l.length + " Neuigkeiten in Raum Hub", body: l.slice(0, 4).map(x => x.title + (x.body ? ": " + x.body : "")).map(x => x.length > 110 ? x.slice(0, 109) + "…" : x).join("\n") + (l.length > 4 ? "\n+ " + (l.length - 4) + " weitere" : ""), url: "#dashboard", tag: "mix" };
+    const r = await pushOut_(env, by[m], msg);
+    if (!r.ok && r.again) await pushQ_(env, [["UPDATE push_outbox SET claim = NULL, sent = NULL WHERE claim = ?", claim]]);
+  }
+}
+async function pushReq_(env, p, later) {
+  const r = p.req, now = Date.now(), ok = d => JSON.stringify({ ok: true, data: d });
+  if (r.op === "sub") await pushQ_(env, [["DELETE FROM push_subs WHERE endpoint = ? AND member = ?", r.old, r.id],
+    ["INSERT INTO push_subs (endpoint, member, tok, p256dh, auth, at) VALUES (?,?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET member = excluded.member, tok = excluded.tok, p256dh = excluded.p256dh, auth = excluded.auth, at = excluded.at", r.endpoint, r.id, r.tok, r.p256dh, r.auth, now],
+    ["DELETE FROM push_subs WHERE member = ? AND endpoint NOT IN (SELECT endpoint FROM push_subs WHERE member = ? ORDER BY at DESC LIMIT 6)", r.id, r.id]]);
+  if (r.op === "unsub") await pushQ_(env, [["DELETE FROM push_subs WHERE endpoint = ? AND member = ?", r.endpoint, r.id]]);
+  if (r.op === "prefs") await pushQ_(env, [["INSERT INTO push_prefs (member, v) VALUES (?, ?) ON CONFLICT(member) DO UPDATE SET v = excluded.v", r.id, JSON.stringify(r.prefs)], ...PUSH_KINDS_.filter(k => !r.prefs[k]).map(k => ["DELETE FROM push_outbox WHERE claim IS NULL AND member = ? AND kind = ?", r.id, k])]);
+  if (r.op === "test") { const by = await pushSubs_(env); return ok({ sent: (await pushOut_(env, by[r.id] || [], { title: "Raum Hub", body: "Push funktioniert auf diesem Gerät.", url: "#dashboard", tag: "test" })).ok }); }
+  if (r.op === "send") {
+    const by = await pushSubs_(env), prefs = await pushPrefs_(env), reach = r.to.filter(x => by[x] && (prefs[x] || {}).msg !== false);
+    await later(pushAfter_(env, p));
+    return ok({ total: r.to.length, reach: reach.length, missing: r.to.filter(x => reach.indexOf(x) < 0), quiet: pushQuiet_() });
+  }
+  const by = await pushSubs_(env), prefs = await pushPrefs_(env), v = {}; PUSH_KINDS_.forEach(k => { v[k] = (prefs[r.id] || {})[k] !== false; });
+  return ok({ key: (await pushVapid_(env)).publicKey, prefs: v, on: (by[r.id] || []).some(s => s.endpoint === r.endpoint), devices: (by[r.id] || []).length });
+}
+async function pushCron_(env) {
+  if (!W_READY_) { await env.DB.batch(W_INIT_SQL_.map(s => env.DB.prepare(s))); W_READY_ = true; }
+  await pushQ_(env, [["DELETE FROM push_outbox WHERE at < ?", Date.now() - PUSH_KEEP_], ["DELETE FROM push_config WHERE k LIKE 'rem:%' AND k < ?", "rem:" + pToday_(-7)]]);
+  if (pushHour_() === 18) {
+    const [mark] = await pushQ_(env, [["INSERT OR IGNORE INTO push_config (k, v) VALUES (?, '1')", "rem:" + pToday_()]]);
+    if (Number(mark.changes) === 1) {
+      const day = pToday_(1), [tasks, sess, mem] = await pushQ_(env, [["SELECT id, title, owners, status FROM tasks WHERE due = ? AND (status IS NULL OR status <> 'done')", day], ["SELECT id, title, kind, invited, rsvp, date, time, place FROM sessions WHERE date = ?", day], ["SELECT id, role, active FROM members"]]);
+      const p = { items: [], drops: [], req: null }, add = (ids, ref, title, body, url) => ids.forEach(id => p.items.push({ member: String(id), kind: "remind", ref: ref, title: String(title).slice(0, 90), body: String(body).slice(0, 300), url: url }));
+      tasks.forEach(t => add(arr_(wJson_(t.owners, [])), "t:" + t.id, "Morgen fällig", t.title, "#t=" + t.id));
+      sess.forEach(s => { const yes = obj_(wJson_(s.rsvp, {})); s.invited = wJson_(s.invited, []); add(pAud_(s, mem).filter(id => !yes[id]), "s:" + s.id, "Kommst du morgen?", pSess_(s) + ", " + pWhen_(s), "#s=" + s.id); });
+      if (p.items.length) { await pushAfter_(env, p); return; }
+    }
+  }
+  await pushFlush_(env);
+}
+
 /* ---------------- Cloudflare Einstieg ---------------- */
 let W_READY_ = false;
 // Protokolleinträge werden nach 24 Monaten gelöscht (Otis Entscheidung 18.11.2026, Art. 5 Abs. 1 lit. e DSGVO)
@@ -1482,7 +1748,7 @@ async function wFileOps_(env, ops) {
   if (!j.ok) throw new Error("Dateidienst: " + (j.message || j.error));
   return j.data;
 }
-async function wRun_(env, text) {
+async function wRun_(env, text, sink) {
   const fileCache = {};
   if (!W_READY_) { await env.DB.batch(W_INIT_SQL_.map(s => env.DB.prepare(s))); W_READY_ = true; }
   for (let i = 0; i < 4; i++) {
@@ -1496,9 +1762,9 @@ async function wRun_(env, text) {
       if (!fileCache[key]) fileCache[key] = await wFileOps_(env, r.ops);
       r = wFill_(r, fileCache[key]);
     }
-    if (!r.statements.length) return r.out;
+    if (!r.statements.length) { if (sink) sink.push = r.push; return r.out; }
     const done = await env.DB.batch(r.statements.map(s => env.DB.prepare(s.sql).bind(...s.params)));
-    if (done[0].meta.changes === 1) return r.out;
+    if (done[0].meta.changes === 1) { if (sink) sink.push = r.push; return r.out; }
   }
   return JSON.stringify({ ok: false, error: "conflict", message: "Gerade ändern viele gleichzeitig. Bitte nochmal versuchen." });
 }
@@ -1516,8 +1782,15 @@ export default {
       // IP des Aufrufers für die Login Sperre: wird vom Server gesetzt, ein mitgeschickter Wert zählt nicht
       let text = await request.text();
       try { const j = JSON.parse(text); if (j && typeof j === "object" && !Array.isArray(j)) { j.__ip = request.headers.get("CF-Connecting-IP") || "unknown"; text = JSON.stringify(j); } } catch (e) {}
-      return send(await wRun_(env, text));
+      const sink = {}, out = await wRun_(env, text, sink);
+      if (!sink.push || !(sink.push.items.length || sink.push.drops.length || sink.push.req) || !JSON.parse(out).ok) return send(out);
+      const later = p => { p = p.catch(e => console.error("push", e && e.message)); return ctx && ctx.waitUntil ? ctx.waitUntil(p) : p; };
+      if (sink.push.req) return send(await pushReq_(env, sink.push, later));
+      await later(pushAfter_(env, sink.push)); // ein Fehler beim Versand macht das Speichern nie kaputt
+      return send(out);
     }
     catch (e) { return send(JSON.stringify({ ok: false, error: "server", message: "Serverfehler: " + e.message })); }
-  }
+  },
+  // alle 10 Minuten: Gebündeltes und Zurückgehaltenes verschicken, um 18 Uhr Erinnerungen
+  async scheduled(event, env, ctx) { await pushCron_(env); }
 };

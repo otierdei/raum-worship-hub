@@ -734,7 +734,11 @@ div.avatar,span.avatar,.chip.acc{color:color-mix(in srgb,var(--accent) 82%,var(-
 .md ul.mdcl{list-style:none;padding:0;gap:0} .mdc{display:grid;grid-template-columns:44px 1fr;align-items:center;min-height:44px;border-bottom:1px solid var(--line)} .mdc .check{position:relative} .mdc .check::after{content:"";position:absolute;inset:-12px}
 .mdt{overflow-x:auto;border:1px solid var(--line);background:var(--surface);flex:none} .mdt table{border-collapse:collapse;width:100%;font-size:.88rem} .mdt.wide table{min-width:860px}
 .mdt th,.mdt td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top} .mdt tr:last-child td{border-bottom:0}
-.mdt .tm{color:#141414} .tm-prod{background:#f9bebe} .tm-voc{background:#cce3fd} .tm-vis{background:#caecc8} .tm-ev{background:#f9dca4} .tm-song{background:#bfeee5} .tm-cont{background:#fbd6e5}
+.mdt .tm{color:#141414} .tm-prod{background:#f9bebe} .tm-voc{background:#cce3fd} .tm-vis{background:#caecc8} .tm-ev{background:#f9dca4} .tm-song{background:#bfeee5} .tm-cont{background:#fbd6e5} .tm-block{background:#e4deff} .tm-both{background:linear-gradient(#f9bebe 50%,#cce3fd 50%)}
+.mdt.grid5 table{min-width:640px} .mdt.grid5 :is(th,td):first-child{position:sticky;left:0;background:var(--surface);font-weight:700;z-index:1;border-right:1px solid var(--line)} .mdt.grid5 td{border-right:1px solid var(--line)}
+.pushrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px} .pushhint{margin-bottom:14px} .pushhint p{margin:6px 0 0}
+.md ol{margin:0;padding-left:22px;display:grid;gap:8px}
+.pushkinds{display:grid;margin:8px 0} .pushkinds label{display:grid;grid-template-columns:32px 1fr;align-items:center;min-height:44px;border-bottom:1px solid var(--line);cursor:pointer} .pushkinds input{width:20px;height:20px;margin:0;accent-color:var(--brand)}
 </style>
 
 <div class="app">
@@ -760,4 +764,4 @@ div.avatar,span.avatar,.chip.acc{color:color-mix(in srgb,var(--accent) 82%,var(-
 <div id="sheetRoot"></div>
 <div id="toastRoot"></div>
 
-<script src="app.js?v=28"></script>
+<script src="app.js?v=29"></script>
