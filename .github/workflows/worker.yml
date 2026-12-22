@@ -45,6 +45,7 @@ jobs:
         run: |
           WSRC=worker/worker.js node --test tests/raumhub-login-test.mjs
           node --test tests/server-22-12.test.mjs
+          node --test tests/push.test.mjs
 
       - name: Deploy
         run: $WRANGLER deploy 2>&1 | tee deploy.log

@@ -19,3 +19,7 @@ DEMO_UPLOAD = "1"
 
 [observability]
 enabled = true
+
+# Push (22.12.2026): alle 10 Minuten Zurückgehaltenes verschicken, um 18 Uhr Berliner Zeit Erinnerungen
+[triggers]
+crons = ["*/10 * * * *"]
