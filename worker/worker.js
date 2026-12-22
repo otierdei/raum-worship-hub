@@ -440,7 +440,16 @@ const ACTIONS = {
     return { token: token, data: bootstrap_(m) };
   },
 
-  bootstrap: (b, me) => bootstrap_(me),
+  // Alte Anmeldungen ohne Ablaufdatum bekommen beim Öffnen der App 365 Tage (22.12.2026), damit sich am 28.02.2027 niemand neu anmelden muss, der die App benutzt.
+  bootstrap: (b, me) => {
+    const h = sha_(b.token);
+    if (me.token_hashes.indexOf(h) >= 0) {
+      const m = get_("members", me.id);
+      m.token_hashes = m.token_hashes.map(x => x === h ? h + "~" + (Date.now() + TOKEN_DAYS * 864e5) : x);
+      put_("members", m);
+    }
+    return bootstrap_(me);
+  },
 
   // "Was ist neu": Einträge aus dem Protokoll seit einem Zeitpunkt, ohne eigene, ohne Login und Verwaltung, nur was man sehen darf
   feed: (b, me) => {

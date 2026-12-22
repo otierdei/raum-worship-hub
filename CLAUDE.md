@@ -33,6 +33,7 @@ Der Worker führt früheren Apps Script Code aus und bildet die Google Dienste n
 
 ## Regeln beim Ändern
 - Ein Zweig pro Änderung (`claude/<thema>`). Push auf main ist sofort live, nur nach Otis Ja.
+- GitHub Actions prüft jeden Zweig (`tests.yml`); der Server geht nur mit grünen Servertests live (`worker.yml`). Vor dem Push auf main müssen die Checks des Zweigs grün sein.
 - Bei Änderungen an der App hochzählen: `rwh-vNN` in `sw.js` und `app.js?v=NN` in `index.html` und `sw.js`, überall dieselbe Zahl.
 - Keine Inline Skripte und keine `onclick` Attribute: die Content Security Policy blockiert sie.
 - IDs und Texte in HTML immer mit `esc()`, Links mit `safeUrl()`.

@@ -39,6 +39,13 @@ jobs:
       - name: Syntax check
         run: node --check --input-type=module < worker.js && echo "syntax ok"
 
+      # Kein Deploy ohne grüne Servertests (22.12.2026)
+      - name: Server tests
+        working-directory: .
+        run: |
+          WSRC=worker/worker.js node --test tests/raumhub-login-test.mjs
+          node --test tests/server-22-12.test.mjs
+
       - name: Deploy
         run: $WRANGLER deploy 2>&1 | tee deploy.log
 

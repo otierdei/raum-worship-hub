@@ -86,7 +86,7 @@ privacy:{title:"Datenschutzhinweis",intro:"Hier steht, welche Daten Raum Hub ver
 "Google (Google Ireland Limited und Google LLC, USA): Über ein Google Konto der Band legt die App hochgeladene Rechnungen und Demos sowie Protokolle als PDF in Google Drive ab und liest Rechnungen und Leiterprotokolle zum Anzeigen wieder aus. Sicherungskopien der Datenbank werden als Google Tabelle in einem privaten Drive Ordner der Leitung abgelegt.",
 "Links zu Google Drive, Streamingdiensten oder anderen Seiten öffnest du selbst. Erst dann wird die fremde Seite geladen, und es gelten die Datenschutzbestimmungen des jeweiligen Anbieters."],after:["Dabei können Daten in die USA übermittelt werden. Nach unserem Kenntnisstand sind Cloudflare, GitHub und Google unter dem EU US Data Privacy Framework zertifiziert, für das die EU Kommission einen Angemessenheitsbeschluss erlassen hat (Art. 45 DSGVO). Soweit dieser nicht greift, stützen die Anbieter Übermittlungen nach eigenen Angaben auf Standardvertragsklauseln der EU Kommission (Art. 46 DSGVO)."]},
 {h:"Wie lange Daten gespeichert werden",list:[
-"Anmeldung auf einem Gerät: 365 Tage, oder bis du dich dort abmeldest oder die Leitung deinen Zugang deaktiviert. Ältere Anmeldungen ohne Ablaufdatum gelten bis zum 28.02.2027.",
+"Anmeldung auf einem Gerät: 365 Tage, oder bis du dich dort abmeldest oder die Leitung deinen Zugang deaktiviert. Ältere Anmeldungen ohne Ablaufdatum bekommen diese 365 Tage beim nächsten Öffnen der App. Wird die App bis dahin nicht geöffnet, enden sie am 28.02.2027.",
 "Einladungscode: 14 Tage. Nach der ersten Anmeldung gilt er nur noch eine Stunde, damit du ein zweites Gerät anmelden kannst.",
 "Zähler für Fehlversuche mit IP Adresse: 15 Minuten. Danach gilt der Eintrag nicht mehr und wird bei der nächsten Änderung der Sperrliste aus der Datenbank entfernt.",
 "Technische Protokolle bei Cloudflare: wenige Tage, nach Angaben von Cloudflare höchstens 7 Tage.",
@@ -129,7 +129,7 @@ privacy:{title:"Privacy notice",intro:"This page explains which data Raum Hub pr
 "Google (Google Ireland Limited and Google LLC, USA): through a Google account of the band, the app stores uploaded invoices and demos as well as minutes as PDF in Google Drive and reads invoices and leadership minutes back for viewing. Backup copies of the database are stored as a Google Sheet in a private Drive folder of the leadership.",
 "You open links to Google Drive, streaming services or other sites yourself. Only then is the other site loaded, and that provider's privacy policy applies."],after:["Data may be transferred to the USA. To our knowledge Cloudflare, GitHub and Google are certified under the EU US Data Privacy Framework, for which the EU Commission adopted an adequacy decision (Art. 45 GDPR). Where it does not apply, the providers state that they base transfers on the EU Commission's standard contractual clauses (Art. 46 GDPR)."]},
 {h:"How long data is kept",list:[
-"Login on a device: 365 days, or until you log out there or the leadership deactivates your access. Older logins without an expiry date are valid until 28.02.2027.",
+"Login on a device: 365 days, or until you log out there or the leadership deactivates your access. Older logins without an expiry date get these 365 days the next time the app is opened. If it is not opened by then, they end on 28.02.2027.",
 "Invite code: 14 days. After the first login it stays valid for one more hour only, so you can log in a second device.",
 "Failed attempt counter with IP address: 15 minutes. After that the entry no longer counts and is removed from the database with the next change to the block list.",
 "Technical logs at Cloudflare: a few days, at most 7 days according to Cloudflare.",
@@ -332,7 +332,7 @@ function shell(){
   {const sl=document.getElementById("sidelegal");if(sl)sl.innerHTML=legalLinks("sidelegalnav")}
   document.getElementById("title").textContent=t(S.view);document.getElementById("title").hidden=S.view==="dashboard";
 }
-function render(){if(!D){renderGate();return}TODAY=today0();const foc=keepFields();document.getElementById("gate").hidden=true;if(!S.pend)try{localStorage.setItem("rw-data",JSON.stringify(D))}catch(e){}if(!T.de[S.view]||(false))S.view="dashboard";shell();const v=document.getElementById("view");v.innerHTML=(VIEWS[S.view]||VIEWS.dashboard)();renderSheet();const sr=document.getElementById("sheetRoot");if(sr)sr.dataset.area=S.sheet?((S.sheet.type==="session"&&typeof isLeitung==="function"&&isLeitung(sess(S.sheet.id)))?"leitung":sheetArea(S.sheet.type)):areaOf(S.view);if(typeof applyCollapse==="function")applyCollapse();numberPanels();restoreFields(foc);offBar();persist()}
+function render(){if(!D){renderGate();return}TODAY=today0();noteOpener();const foc=keepFields();document.getElementById("gate").hidden=true;if(!S.pend)try{localStorage.setItem("rw-data",JSON.stringify(D))}catch(e){}if(!T.de[S.view]||(false))S.view="dashboard";shell();const v=document.getElementById("view");v.innerHTML=(VIEWS[S.view]||VIEWS.dashboard)();renderSheet();const sr=document.getElementById("sheetRoot");if(sr)sr.dataset.area=S.sheet?((S.sheet.type==="session"&&typeof isLeitung==="function"&&isLeitung(sess(S.sheet.id)))?"leitung":sheetArea(S.sheet.type)):areaOf(S.view);if(typeof applyCollapse==="function")applyCollapse();numberPanels();restoreFields(foc);offBar();persist()}
 function numberPanels(){const l=[...document.querySelectorAll("#view .dash:not(.dash-end) .panel")].map(p=>{const r=p.getBoundingClientRect();return {p,x:Math.round(r.left),y:r.top}});l.sort((a,b)=>a.x-b.x||a.y-b.y);l.push(...[...document.querySelectorAll("#view .dash-end .panel")].map(p=>({p})));let n=0;l.forEach(o=>{const h=o.p.querySelector("h2");if(!h)return;if(o.p.classList.contains("feed")){delete h.dataset.n;return}h.dataset.n=String(++n).padStart(2,"0")})}
 /* ---------- Was ist neu (Feed) ---------- */
 // seit dem letzten Öffnen der App auf diesem Gerät; beim ersten Mal die letzten 7 Tage
@@ -575,12 +575,19 @@ more(){
   ${quickPanel()}<div class="panel"><h2>${S.lang==="de"?"Profilbild":"Profile picture"}</h2><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">${avatarHtml(me(),"big")}<label class="btn">${S.lang==="de"?"Bild auswählen":"Choose picture"}<input type="file" accept="image/*" data-act="avatarFile" hidden></label>${me().avatar?`<button type="button" class="btn" data-act="avatarRemove">${S.lang==="de"?"Entfernen":"Remove"}</button>`:""}</div><p class="note" style="margin-top:8px">${S.lang==="de"?"Wird automatisch quadratisch zugeschnitten und verkleinert.":"Cropped to a square and resized automatically."}</p></div><div class="panel"><h2>${t("settings")}</h2><p class="note">${t("installHint")}</p>${prayerConsentRow()}<button type="button" class="btn" data-act="logout">${t("logout")}</button></div>${legalLinks("morelegal")}</div>`}};
 
 /* ---------- sheets (detail panels) ---------- */
+// Offenes Detailfenster: Tastatur und Vorlesen bleiben darin (inert), beim Schließen geht der Fokus zurück zum Auslöser
+let OPENER=null;
+// vor dem Neuaufbau merken, welcher Knopf das Fenster öffnet
+function noteOpener(){if(!S.sheet||OPENER||document.querySelector("#sheetRoot .sheet"))return;const a=document.activeElement;if(a&&a.dataset&&a.dataset.act)OPENER=`[data-act="${CSS.escape(a.dataset.act)}"]`+(a.dataset.id?`[data-id="${CSS.escape(a.dataset.id)}"]`:"")}
+function sheetFocus(open,fresh){const app=document.querySelector(".app"),r=document.getElementById("sheetRoot");
+  if(open){app.inert=true;if(fresh){const s=r.querySelector(".sheet");if(s)s.focus({preventScroll:true})}return}
+  if(!app.inert)return;app.inert=false;const o=OPENER;OPENER=null;if(o){const el=[...document.querySelectorAll("#view "+o+",.top "+o)].find(x=>x.offsetParent);if(el)el.focus({preventScroll:true})}}
 function renderSheet(){
-  const r=document.getElementById("sheetRoot");if(!S.sheet){r.innerHTML="";document.body.style.overflow="";return}
-  const html=SHEETS[S.sheet.type](S.sheet.id);if(!html){S.sheet=null;r.innerHTML="";return}
+  const r=document.getElementById("sheetRoot");if(!S.sheet){r.innerHTML="";document.body.style.overflow="";sheetFocus(false);return}
+  const html=SHEETS[S.sheet.type](S.sheet.id);if(!html){S.sheet=null;r.innerHTML="";document.body.style.overflow="";sheetFocus(false);return}
   const keep=r.querySelector(".sheet");const top=keep?keep.scrollTop:0;
-  r.innerHTML=`<div class="sheet-bg" data-act="closeBg"><div class="sheet${S.sheet.type==="session"?" wide":""}" role="dialog" aria-modal="true">${html}</div></div>`;
-  r.querySelector(".sheet").scrollTop=top;document.body.style.overflow="hidden";
+  r.innerHTML=`<div class="sheet-bg" data-act="closeBg"><div class="sheet${S.sheet.type==="session"?" wide":""}" role="dialog" aria-modal="true" tabindex="-1">${html}</div></div>`;
+  r.querySelector(".sheet").scrollTop=top;sheetFocus(true,!keep);document.body.style.overflow="hidden";
 }
 const head=(eyebrow,title)=>`<div class="sheet-head"><div><div class="label">${esc(eyebrow)}</div><h1>${esc(title)}</h1></div><button type="button" class="x" data-act="close" aria-label="Schließen">✕</button></div>`;
 const RCHK=[["dist","Distributor Upload (RecordJet)"],["date","Release Datum"],["cover","Cover"],["shoot","Shooting"],["profile","Profil"],["reel","Reel"],["posts","Posts"],["lyrics","Lyrics Check"],["rights","GEMA und CCLI"]];
