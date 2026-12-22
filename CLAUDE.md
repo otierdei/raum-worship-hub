@@ -2,8 +2,6 @@
 
 Team App der Band Raum Worship: Songs, Parts, Aufgaben, Treffen, Projekte. PWA auf GitHub Pages, API als Cloudflare Worker mit D1. Kein Build Schritt. Öffentliches Repo: keine privaten Mailadressen, Drive IDs, Codes oder unveröffentlichten Songdaten hinein.
 
-`backend-Code.gs` ist eine alte Kopie. Nicht lesen, nicht ändern. Es gilt `worker/worker.js`.
-
 ## Sparsam lesen
 - `app.js` hat rund 190.000 Zeichen (etwa 55.000 Token). Nie ganz lesen. Erst suchen, dann nur den Bereich lesen (Read mit offset und limit).
 - Zeilen sind bis 2.000 Zeichen lang: Suchtreffer immer mit `| cut -c1-160` kürzen.
