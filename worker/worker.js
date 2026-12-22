@@ -214,7 +214,9 @@ function get_(name, id) {
   return o;
 }
 // Sheets reads a time signature like "4/4" or "6/8" as a date (month/day). Turn it back, also if it was already saved as "2026-04-04".
+const TEXT_COLS_ = { title: 1, name: 1, full: 1, text: 1, note: 1, ref: 1, vendor: 1, items: 1, nr: 1, place: 1, when: 1, memo: 1 };
 function field_(k, x, raw) {
+  if (TEXT_COLS_[k] && typeof raw === "string") return raw;   // ein Titel wie "[1,2]" oder "TRUE" bleibt Text (22.12.2026)
   if (k !== "meter") return x;
   if (Object.prototype.toString.call(raw) === "[object Date]" && !isNaN(raw.getTime())) {
     const md = Utilities.formatDate(raw, tz_(), "yyyy-MM-dd").split("-");
@@ -296,6 +298,16 @@ function demoFolder_() { const d = (DRIVE_QUICK || []).find(x => x && x[0] === "
 const PRAYER_CONSENT_V = "2026-11-18";
 function prayerConsentOf_(me) { const m = setting_("prayer_consent"); return m && typeof m === "object" && m[me.id] ? m[me.id] : null; }
 function needConsent_(me) { need_(!!prayerConsentOf_(me), "Bitte zuerst oben bei Gebet und Impulse einwilligen."); }
+/* ---------------- Eingaben prüfen (22.12.2026): nichts Ungeprüftes speichern, was andere Mitglieder später anzeigen ---------------- */
+const idOk_ = x => /^[A-Za-z0-9_.-]{1,80}$/.test(String(x === undefined || x === null ? "" : x));
+function needId_(cur, id) { need_(!!cur || idOk_(id), "Ungültige ID."); }
+const dateOk_ = x => /^\d{4}-\d{2}-\d{2}$/.test(String(x || ""));
+const urlOk_ = x => /^https?:\/\//i.test(String(x || ""));
+const arr_ = x => Array.isArray(x) ? x : [];
+const obj_ = x => x && typeof x === "object" && !Array.isArray(x) ? x : {};
+const links_ = x => arr_(x).filter(l => l && typeof l === "object" && urlOk_(l.u)).slice(0, 100).map(l => Object.assign({ l: String(l.l || "Link").slice(0, 80), u: String(l.u).slice(0, 500) }, l.by ? { by: String(l.by).slice(0, 80) } : {}));
+const link_ = l => l && typeof l === "object" && ["song", "project", "session"].indexOf(l.type) >= 0 && idOk_(l.id) ? { type: l.type, id: String(l.id) } : null;
+const pick_ = (name, o) => { const out = {}; FIELDS[name].forEach(k => { if (o[k] !== undefined) out[k] = o[k]; }); return out; };
 function log_(me, action, entity, id, summary) {
   sheet_("log").appendRow([new Date().toISOString(), me ? me.id : "system", action, entity, id || "", String(summary || "").slice(0, 300)]);
 }
@@ -446,6 +458,9 @@ const ACTIONS = {
       const e = { at: at, by: String(r[1]), action: String(r[2]), entity: String(r[3]), id: String(r[4]), summary: String(r[5]) };
       if (!keep[e.entity] || e.by === me.id || e.by === "system") continue;
       if (e.entity === "prayer" && e.action !== "create") continue;
+      // Gelöschtes: nur dass etwas entfernt wurde, nie der Titel oder ein Kommentar. "deletePrivate" sieht nur die Leitung.
+      if (e.action === "deletePrivate") { if (!isLeader_(me)) continue; e.action = "delete"; }
+      if ((e.entity === "tasks" && !tasks[e.id]) || (e.entity === "sessions" && !sessions[e.id])) { if (e.action !== "delete") continue; e.summary = ""; }
       if (e.entity === "tasks" && tasks[e.id] && !seesTask_(tasks[e.id], me)) continue;
       if (e.entity === "sessions" && sessions[e.id] && !seesSession_(sessions[e.id], me)) continue;
       const k = [e.by, e.entity, e.id, e.action, e.action === "songOp:partStatus" ? e.summary.split(" · ")[1] : ""].join("|");
@@ -467,10 +482,17 @@ const ACTIONS = {
   /* songs */
   saveSong: (b, me) => {
     need_(canSongs_(me));
-    const s = b.song || {};
+    const s = pick_("songs", obj_(b.song));
     need_(s.id && s.title, "Song braucht eine ID und einen Titel.");
     const cur = get_("songs", s.id);
+    needId_(cur, s.id);
     checkBase_(cur, b.base);
+    s.title = String(s.title).slice(0, 200);
+    s.note = String(s.note || "").slice(0, 8000);
+    s.leads = arr_(s.leads).map(String).slice(0, 12); s.writers = arr_(s.writers).map(x => String(x).slice(0, 60)).slice(0, 12);
+    s.parts = arr_(s.parts).filter(x => x && typeof x === "object").slice(0, 40);
+    s.releases = arr_(s.releases).filter(x => x && typeof x === "object").slice(0, 20).map(x => Object.assign({}, x, { checks: obj_(x.checks), links: obj_(x.links) }));
+    s.arr = obj_(s.arr); s.links = links_(s.links); s.rec = s.rec === "live" ? "live" : "studio";
     if (STAGE_KEYS.indexOf(s.stage) < 0) s.stage = "idea";
     if (cur && (cur.gema || cur.ccli) && !isLeader_(me)) s.writers = cur.writers;
     if (cur && JSON.stringify(cur.writers) !== JSON.stringify(s.writers)) {
@@ -522,10 +544,11 @@ const ACTIONS = {
       f.setName(full);
       s.links = (s.links || []).concat([{ l: name.slice(0, 80), u: "https://drive.google.com/file/d/" + f.getId() + "/view", by: me.id }]);
     } else if (b.op === "delLink") {
-      const l = (s.links || [])[b.index];
+      // die Adresse zählt, nicht nur die Position: jemand kann inzwischen einen anderen Link entfernt haben
+      const L = s.links || [], at = b.url === undefined || (L[b.index] || {}).u === b.url ? Number(b.index) : L.findIndex(x => x && x.u === b.url), l = L[at];
       need_(!!l, "Link nicht gefunden.");
       need_(all || l.by === me.id, "Nur wer den Link angelegt hat oder die Leitung.");
-      s.links.splice(b.index, 1);
+      s.links.splice(at, 1);
     } else throw err_("bad_request", "Unbekannte Aktion.");
     put_("songs", stamp_(s, me));
     let detail = "";
@@ -539,10 +562,15 @@ const ACTIONS = {
 
   /* tasks */
   saveTask: (b, me) => {
-    const t = b.task || {};
+    const t = pick_("tasks", obj_(b.task));
     need_(t.id && t.title, "Aufgabe braucht einen Titel.");
     const cur = get_("tasks", t.id);
     need_(seesTask_(cur, me), "Aufgabe nicht gefunden.");
+    needId_(cur, t.id);
+    t.title = String(t.title).slice(0, 300);
+    t.due = dateOk_(t.due) ? t.due : "";
+    t.prio = ["high", "mid", "low"].indexOf(t.prio) >= 0 ? t.prio : "mid";
+    t.link = link_(t.link); t.links = links_(t.links); t.owners = arr_(t.owners).map(String);
     if (!isLeader_(me)) t.vis = cur ? (cur.vis || "") : "";
     else t.vis = t.vis === "leaders" ? "leaders" : "";
     // a private leader task becomes visible as soon as someone outside the leadership is responsible for it
@@ -603,7 +631,7 @@ const ACTIONS = {
     log_(me, "deleteComment", "tasks", t.id, "");
     return t;
   },
-  deleteTask: (b, me) => { need_(canAll_(me)); need_(seesTask_(get_("tasks", b.id), me), "Aufgabe nicht gefunden."); del_("tasks", b.id); log_(me, "delete", "tasks", b.id, ""); return { done: true }; },
+  deleteTask: (b, me) => { need_(canAll_(me)); const t = get_("tasks", b.id); need_(!!t && seesTask_(t, me), "Aufgabe nicht gefunden."); del_("tasks", b.id); log_(me, t.vis === "leaders" ? "deletePrivate" : "delete", "tasks", b.id, ""); return { done: true }; },
 
   /* sessions */
   // leaders can remove a meeting that was created by mistake, as long as no protocol exists yet
@@ -613,7 +641,7 @@ const ACTIONS = {
     need_(!!s && seesSession_(s, me), "Treffen nicht gefunden.");
     need_(!s.pdf && !(s.proto && s.proto.groups && s.proto.groups.some(g => g.note || (g.items || []).length)), "Zu diesem Treffen gibt es schon ein Protokoll.");
     del_("sessions", s.id);
-    log_(me, "delete", "sessions", s.id, s.date);
+    log_(me, isLeitung_(s) ? "deletePrivate" : "delete", "sessions", s.id, "");
     return { done: true };
   },
   rsvp: (b, me) => {
@@ -629,9 +657,13 @@ const ACTIONS = {
   },
   saveSession: (b, me) => {
     need_(canAll_(me));
-    const s = b.session || {};
-    need_(s.id && s.date, "Session braucht ein Datum.");
+    const s = pick_("sessions", obj_(b.session));
+    need_(s.id && dateOk_(s.date), "Session braucht ein Datum.");
     const cur = get_("sessions", s.id);
+    needId_(cur, s.id);
+    s.links = links_(s.links); s.attendees = arr_(s.attendees).map(String); s.time = String(s.time || "").slice(0, 60); s.place = String(s.place || "").slice(0, 200);
+    // Protokoll und PDF kommen nur über saveProtocol und exportProtocol
+    s.pdf = cur ? cur.pdf : ""; s.proto = cur ? cur.proto : "";
     // kind is fixed once a meeting exists: "" creative session, "leitung" leader meeting, "gruppe" meeting with a few invited members
     s.kind = cur ? (cur.kind || "") : (["leitung", "gruppe"].indexOf(s.kind) >= 0 ? s.kind : "");
     need_(seesSession_(cur, me) && (!s.kind || isLeader_(me)), s.kind === "gruppe" ? "Treffen mit Einladung verwaltet die Leitung." : "Leiter Treffen verwaltet nur die Leitung.");
@@ -643,7 +675,7 @@ const ACTIONS = {
       need_(s.invited.length > 0, "Lade mindestens eine Person ein.");
     } else s.invited = [];
     checkBase_(cur, b.base);
-    if (cur) s.rsvp = cur.rsvp || {};
+    s.rsvp = cur ? (cur.rsvp || {}) : {};
     put_("sessions", stamp_(s, me));
     log_(me, cur ? "update" : "create", "sessions", s.id, s.date);
     return s;
@@ -744,7 +776,8 @@ const ACTIONS = {
   addIdea: (b, me) => {
     const title = String(b.title || "").trim().slice(0, 120);
     need_(!!title, "Idee braucht einen Titel.");
-    const i = { id: "i" + Date.now(), title: title, by: me.id, text: String(b.text || "").slice(0, 4000), memo: String(b.memo || ""), date: now_().slice(0, 10) };
+    need_(!b.memo || urlOk_(b.memo), "Der Memo Link muss mit https:// beginnen.");
+    const i = { id: "i" + Date.now(), title: title, by: me.id, text: String(b.text || "").slice(0, 4000), memo: String(b.memo || "").slice(0, 500), date: now_().slice(0, 10) };
     put_("ideas", stamp_(i, me));
     log_(me, "create", "ideas", i.id, title);
     return i;
@@ -843,7 +876,7 @@ const ACTIONS = {
     const i = get_("ideas", b.id);
     need_(!!i, "Idee nicht gefunden.");
     const s = { id: "s" + Date.now(), title: i.title, stage: "idea", rec: "studio", leads: [], writers: [i.by], key: "", tempo: "", meter: "", cello: false, gema: false, ccli: false,
-      arr: { v: "open", i: "open" }, parts: stdParts({}), releases: [], links: i.memo ? [{ l: "Sprachmemo", u: i.memo, by: i.by }] : [], note: i.text || "", log: [] };
+      arr: { v: "open", i: "open" }, parts: stdParts({}), releases: [], links: urlOk_(i.memo) ? [{ l: "Sprachmemo", u: i.memo, by: i.by }] : [], note: i.text || "", log: [] };
     put_("songs", stamp_(s, me));
     del_("ideas", i.id);
     log_(me, "promote", "ideas", i.id, i.title);
@@ -851,20 +884,26 @@ const ACTIONS = {
   },
   saveProject: (b, me) => {
     need_(canAll_(me));
-    const p = b.project || {};
+    const p = pick_("projects", obj_(b.project));
     need_(p.id && p.title, "Projekt braucht einen Titel.");
+    const cur = get_("projects", p.id);
+    needId_(cur, p.id);
+    checkBase_(cur, b.base);
+    p.title = String(p.title).slice(0, 200); p.when = String(p.when || "").slice(0, 120); p.note = String(p.note || "").slice(0, 4000);
     put_("projects", stamp_(p, me));
+    log_(me, cur ? "update" : "create", "projects", p.id, p.title);
     return p;
   },
 
   /* money: leaders only */
   saveInvoice: (b, me) => {
     need_(isLeader_(me), "Finanzen sind nur für die Leitung.");
-    const r = b.invoice || {};
-    need_(r.id && r.vendor && r.date, "Rechnung braucht Absender und Datum.");
+    const r = pick_("invoices", obj_(b.invoice));
+    need_(r.id && r.vendor && dateOk_(r.date), "Rechnung braucht Absender und Datum.");
     r.amount = Number(r.amount || 0);
     r.status = r.status === "open" ? "open" : "paid";
     const cur = get_("invoices", r.id);
+    needId_(cur, r.id);
     checkBase_(cur, b.base);
     if (b.upload) r.file = storeInvoiceFile_(r, b.upload);
     else if (cur && /^drive:/.test(String(cur.file || ""))) r.file = cur.file;   // never lose an uploaded file on a status change
@@ -941,7 +980,11 @@ const ACTIONS = {
     const m = b.member || {};
     need_(m.id && m.name, "Mitglied braucht einen Namen.");
     need_(ROLES.indexOf(m.role) >= 0, "Unbekannte Rolle.");
-    const cur = get_("members", m.id) || {};
+    const old = get_("members", m.id), cur = old || {};
+    needId_(old, m.id);
+    m.name = String(m.name).trim().slice(0, 40);
+    if (old && isLeader_(old) && old.active !== false && (m.role !== "leader" || m.active === false))
+      need_(readAll_("members").some(x => x.id !== old.id && isLeader_(x) && x.active !== false), "Mindestens eine aktive Leitung muss bleiben.");
     const list = (a, n, len) => (Array.isArray(a) ? a : []).map(x => String(x).trim().slice(0, len)).filter(Boolean).slice(0, n);
     const o = Object.assign({}, cur, { id: m.id, name: m.name, role: m.role, groups: list(m.groups, 12, 60), active: m.active !== false, perms: (m.perms || []).map(String).filter(x => x === "songs" || /^proj:[A-Za-z0-9_-]{1,60}$/.test(x)).slice(0, 20) });
     if (m.skills !== undefined) o.skills = list(m.skills, 12, 80);
@@ -961,7 +1004,7 @@ const ACTIONS = {
     return { id: m.id, name: m.name, code: code, link: inviteLink_(m.id), expires: m.invite_expires };
   }
 };
-const WRITE_ACTIONS = ["login","logout","saveSong","songOp","deleteSong","saveTask","commentTask","editComment","deleteComment","deleteTask","rsvp","saveSession","deleteSession","saveProtocol","exportProtocol","addIdea","promoteIdea","saveProject","saveInvoice","deleteInvoice","setStartBalance","saveVision","setAvatar","addPrayer","reactPrayer","commentPrayer","answeredPrayer","editPrayer","deletePrayer","saveMember","invite"];
+const WRITE_ACTIONS = ["login","logout","saveSong","songOp","deleteSong","saveTask","commentTask","editComment","deleteComment","deleteTask","rsvp","saveSession","deleteSession","saveProtocol","exportProtocol","addIdea","promoteIdea","saveProject","setProjectDone","prayerConsent","saveInvoice","deleteInvoice","setStartBalance","saveVision","setAvatar","addPrayer","reactPrayer","commentPrayer","answeredPrayer","editPrayer","deletePrayer","saveMember","invite"];
 const PUBLIC_ACTIONS = ["ping","login","names"];
 
 /* ---------------- HTTP ---------------- */
@@ -1012,7 +1055,8 @@ function handle_(body) {
   if (!fn) return { ok: false, error: "bad_request", message: "Unbekannte Aktion." };
   const write = WRITE_ACTIONS.indexOf(action) >= 0;
   // nach dem Umzug nach Cloudflare: alte App Fenster dürfen nichts mehr ins Sheet schreiben
-  if (write && P.getProperty("READONLY")) return { ok: false, error: "moved", message: "Raum Hub wurde gerade aktualisiert. Bitte die App ganz schließen und neu öffnen, dann nochmal versuchen." };
+  // 22.12.2026: gesperrt heißt ganz gesperrt. Namen und der alte Stand vom 21.10. sollen auch nicht mehr lesbar sein (nur fileOps oben und ping)
+  if (action !== "ping" && P.getProperty("READONLY")) return { ok: false, error: "moved", message: "Raum Hub wurde gerade aktualisiert. Bitte die App ganz schließen und neu öffnen, dann nochmal versuchen." };
   const lock = write ? LockService.getScriptLock() : null;
   try {
     if (lock) lock.waitLock(20000);
@@ -1370,9 +1414,14 @@ function wFeedTasks_(member, taskRows, songRows, projRows) {
       prio: ["low", "mid", "high"].indexOf(r.prio) >= 0 ? r.prio : "mid", link: link && link.type ? { type: String(link.type), name: ln } : null,
       subs: Array.isArray(subs) ? subs.length : 0, subsDone: Array.isArray(subs) ? subs.filter(x => x && x.d).length : 0 };
   }).sort((a, b) => (a.due || "9999") < (b.due || "9999") ? -1 : (a.due || "9999") > (b.due || "9999") ? 1 : a.title.localeCompare(b.title));
+  // zählt wie myParts in der App, aber nur in laufenden Songs (ohne Release): ab Raw Demo, eigene und gemeinsame Parts, dazu Vocal und Instrumental Arrangement
   let parts = 0;
-  (songRows || []).forEach(sg => { if (sg.stage === "tbd" || sg.stage === "release") return;
-    const ps = wJson_(sg.parts, []); (Array.isArray(ps) ? ps : Object.values(ps || {})).forEach(x => { if (x && x.owner === id && x.status !== "done") parts++; }); });
+  const early = ["idea", "writing", "tbd", "release"], has = (a, x) => Array.isArray(a) && a.indexOf(x) >= 0;
+  (songRows || []).forEach(sg => { if (early.indexOf(sg.stage) >= 0 || STAGE_KEYS.indexOf(sg.stage) < 0) return;
+    const ar = wJson_(sg.arr, {}) || {}, cello = sg.cello === 1 || sg.cello === true || sg.cello === "TRUE";
+    if ((has(wJson_(sg.leads, []), id) || has(ar.vhelp, id)) && ar.v !== "done") parts++;
+    if (has(ar.io, id) && ar.i !== "done") parts++;
+    const ps = wJson_(sg.parts, []); (Array.isArray(ps) ? ps : Object.values(ps || {})).forEach(x => { if (x && !x.ext && (x.key !== "cello" || cello) && (x.owner === id || has(x.co, id)) && x.status !== "done") parts++; }); });
   return { ok: true, member: { id, name: String(member.name || "") }, tasks, parts, at: new Date().toISOString() };
 }
 export class RaumFeed extends WorkerEntrypoint {
@@ -1381,7 +1430,7 @@ export class RaumFeed extends WorkerEntrypoint {
     const r = await db.batch([
       db.prepare("SELECT \"id\",\"name\",\"role\",\"active\" FROM \"members\" WHERE \"id\" = ?").bind(id),
       db.prepare("SELECT \"id\",\"title\",\"owners\",\"due\",\"status\",\"prio\",\"link\",\"subs\",\"vis\" FROM \"tasks\" WHERE \"status\" IS NULL OR \"status\" <> 'done'"),
-      db.prepare("SELECT \"id\",\"title\",\"stage\",\"parts\" FROM \"songs\""),
+      db.prepare("SELECT \"id\",\"title\",\"stage\",\"parts\",\"leads\",\"arr\",\"cello\" FROM \"songs\""),
       db.prepare("SELECT \"id\",\"title\" FROM \"projects\"")
     ]);
     return wFeedTasks_((r[0].results || [])[0] || null, r[1].results, r[2].results, r[3].results);
