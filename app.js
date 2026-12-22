@@ -1,6 +1,6 @@
 /* ---------- i18n ---------- */
 const T={
-de:{dashboard:"Start",songs:"Songs",tasks:"Aufgaben",sessions:"Sessions",projects:"Projekte",ideas:"Ideen",members:"Mitglieder",vision:"Vision & Werte",prayer:"Gebet & Impulse",more:"Mehr",privacy:"Datenschutz",back:"Zurück",
+de:{dashboard:"Heute",songs:"Songs",tasks:"Aufgaben",sessions:"Sessions",projects:"Projekte",ideas:"Ideen",members:"Mitglieder",vision:"Vision & Werte",prayer:"Gebet & Impulse",more:"Mehr",privacy:"Datenschutz",back:"Zurück",
 proto:"Prototyp mit Beispieldaten",viewAs:"Ansicht als",nextSession:"Nächste Session",coming:"Kommst du?",yes:"Ja",no:"Nein",maybe:"Vielleicht",
 overdue:"Überfällig",myTasks:"Meine Aufgaben",allTasks:"Alle",open:"Offen",inprog:"In Arbeit",done:"Erledigt",songsByStage:"Songs nach Phase",
 releases:"Anstehende Releases",nothing:"Nichts offen.",due:"fällig",today:"heute",prio:{high:"Hoch",mid:"Mittel",low:"Niedrig"},priority:"Priorität",
@@ -334,8 +334,7 @@ function shell(){
   {const sl=document.getElementById("sidelegal");if(sl)sl.innerHTML=legalLinks("sidelegalnav")}
   document.getElementById("title").textContent=t(S.view);document.getElementById("title").hidden=S.view==="dashboard";
 }
-function render(){if(!D){renderGate();return}TODAY=today0();noteOpener();const foc=keepFields();document.getElementById("gate").hidden=true;if(!S.pend)try{localStorage.setItem("rw-data",JSON.stringify(D))}catch(e){}if(!T.de[S.view]||(false))S.view="dashboard";shell();const v=document.getElementById("view");v.innerHTML=(VIEWS[S.view]||VIEWS.dashboard)();renderSheet();const sr=document.getElementById("sheetRoot");if(sr)sr.dataset.area=S.sheet?((S.sheet.type==="session"&&typeof isLeitung==="function"&&isLeitung(sess(S.sheet.id)))?"leitung":sheetArea(S.sheet.type)):areaOf(S.view);if(typeof applyCollapse==="function")applyCollapse();numberPanels();restoreFields(foc);offBar();persist()}
-function numberPanels(){const l=[...document.querySelectorAll("#view .dash:not(.dash-end) .panel")].map(p=>{const r=p.getBoundingClientRect();return {p,x:Math.round(r.left),y:r.top}});l.sort((a,b)=>a.x-b.x||a.y-b.y);l.push(...[...document.querySelectorAll("#view .dash-end .panel")].map(p=>({p})));let n=0;l.forEach(o=>{const h=o.p.querySelector("h2");if(!h)return;if(o.p.classList.contains("feed")){delete h.dataset.n;return}h.dataset.n=String(++n).padStart(2,"0")})}
+function render(){if(!D){renderGate();return}TODAY=today0();noteOpener();const foc=keepFields();document.getElementById("gate").hidden=true;if(!S.pend)try{localStorage.setItem("rw-data",JSON.stringify(D))}catch(e){}if(!T.de[S.view]||(false))S.view="dashboard";shell();const v=document.getElementById("view");v.innerHTML=(VIEWS[S.view]||VIEWS.dashboard)();renderSheet();const sr=document.getElementById("sheetRoot");if(sr)sr.dataset.area=S.sheet?((S.sheet.type==="session"&&typeof isLeitung==="function"&&isLeitung(sess(S.sheet.id)))?"leitung":sheetArea(S.sheet.type)):areaOf(S.view);if(typeof applyCollapse==="function")applyCollapse();restoreFields(foc);offBar();persist()}
 /* ---------- Was ist neu (Feed) ---------- */
 // seit dem letzten Öffnen der App auf diesem Gerät; beim ersten Mal die letzten 7 Tage
 // 20.11.2026: "Neu" bleibt stehen, bis man "alles als gesehen markieren" tippt (vorher beim Öffnen sofort weg). Höchstens 14 Tage zurück.
@@ -378,7 +377,7 @@ function soonItems(days){const end=new Date(TODAY.getTime()+days*864e5);
 function soonRow(x){const de=S.lang==="de";
   if(x.r){const d=pd(x.d);return `<div class="next soon">${`<div class="date"><b>${d.getDate()}</b><span>${d.toLocaleDateString(de?"de-DE":"en-GB",{month:"short"}).replace(".","")}</span></div>`}<div class="grow"><button type="button" class="link title" data-act="openSong" data-id="${esc(x.song.id)}" style="color:inherit;font-weight:700">Release · ${esc(x.song.title)}</button><div class="muted">${t(x.r.kind)}</div></div></div>`}
   const s=x.s,title=isGruppe(s)?s.title:isLeitung(s)?(de?"Leiter Treffen":"Leadership meeting"):"Creative Session",yes=Object.values(s.rsvp||{}).filter(v=>v==="yes").length;
-  return `<div class="next soon${isLeitung(s)?" lmeet":""}">${dateBox(s)}<div class="grow"><button type="button" class="link title" data-act="openSession" data-id="${esc(s.id)}" style="color:inherit;font-weight:700">${esc(title)}</button><div class="muted">${esc([s.time,s.place].filter(Boolean).join(" · "))}${s.time||s.place?" · ":""}${yes} ${de?"Zusagen":"yes"}</div>${yesLine(s)}${rsvp(s)}</div></div>`}
+  return `<div class="next soon${isLeitung(s)?" lmeet":""}">${dateBox(s)}<div class="grow"><button type="button" class="link title" data-act="openSession" data-id="${esc(s.id)}" style="color:inherit;font-weight:700">${esc(title)}</button><div class="muted">${esc([s.time,s.place].filter(Boolean).join(", "))}${s.time||s.place?", ":""}${yes} ${de?(yes===1?"Zusage":"Zusagen"):"yes"}</div>${yesLine(s)}${rsvp(s)}</div></div>`}
 /* ---------- Retreat Plan (22.12.2026, Otis Wahl: Entwurf A) ----------
    Der Server liefert nur den Gesamtplan und den eigenen Plan. Text ist Markdown, jedes Zeichen läuft durch esc(). */
 const mdIn=s=>esc(String(s).replace(/\\([\\`*_{}\[\]()#+\-.!|>~])/g,"$1")).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
@@ -408,21 +407,26 @@ function splitRetreat(txt){const parts=String(txt||"").replace(/\r/g,"").split(/
   return {all,own,missing}}
 const retLive=()=>D.retreat&&D.retreat.end&&pd(D.retreat.end)>=TODAY?D.retreat:null;
 function retreatCard(){const r=retLive();if(!r)return "";const de=S.lang==="de";
-  return `<div class="retreat"><div class="next soon">${dateBox(r)}<div class="grow"><b>${esc(r.title)}</b><div class="muted">${esc([r.time,r.place].filter(Boolean).join(" · "))}${r.time||r.place?" · ":""}${de?"bis":"until"} ${fmt(r.end)}</div></div></div>
+  return `<div class="retreat"><div class="next soon">${dateBox(r)}<div class="grow"><b>${esc(r.title)}</b><div class="muted">${esc([r.time,r.place].filter(Boolean).join(", "))}${r.time||r.place?", ":""}${de?"bis":"until"} ${fmt(r.end)}</div></div></div>
   ${r.mine?`<button type="button" class="retbtn main" data-act="openRetreat" data-id="mine"><span>${de?"Dein Plan":"Your plan"}, ${esc(nm(S.me))}</span><span aria-hidden="true">›</span></button>`:""}
   <button type="button" class="retbtn" data-act="openRetreat" data-id="all"><span>${de?"Gesamtplan":"Full plan"}</span><span aria-hidden="true">›</span></button></div>`}
 function nextPanel(skip){const de=S.lang==="de",l=soonItems(14).filter(x=>!(skip&&x.s&&x.s.id===skip.id)),ret=retreatCard();
-  return `<div class="panel" data-area="sessions" data-defc="${l.length||ret?0:1}"><div class="panel-head"><h2>${de?"Als Nächstes":"Coming up"}</h2><button type="button" class="link" data-nav="sessions">${de?"14 Tage":"14 days"} ›</button></div>${ret}<div class="rows">${l.map(soonRow).join("")||(ret?"":`<p class="empty">${skip?(de?"Danach nichts in den nächsten 14 Tagen.":"Nothing else in the next 14 days."):(de?"Nichts in den nächsten 14 Tagen.":"Nothing in the next 14 days.")}</p>`)}</div></div>`}
+  return `<div class="panel" data-area="sessions" data-defc="${l.length||ret?0:1}"><div class="panel-head"><h2>${de?"Als Nächstes":"Coming up"}</h2><button type="button" class="link" data-nav="sessions">${de?"alle":"all"} ›</button></div>${ret}<div class="rows">${l.map(soonRow).join("")||(ret?"":`<p class="empty">${skip?(de?"Danach nichts in den nächsten 14 Tagen.":"Nothing else in the next 14 days."):(de?"Nichts in den nächsten 14 Tagen.":"Nothing in the next 14 days.")}</p>`)}</div></div>`}
 function urgentItems(n){const wk=new Date(TODAY.getTime()+7*864e5);
   const tk=D.tasks.filter(x=>x.owners.includes(S.me)&&x.status!=="done").map(x=>({k:isOver(x)?0:x.due&&pd(x.due)<=wk?1:x.prio==="high"?2:4,d:x.due||"9999",html:taskRow(x)}));
   const pr=myParts(S.me).flatMap(({s,items})=>items.filter(i=>i.status==="prog").map(i=>({k:3,d:"9999",html:`<div class="row"><div class="grow"><button type="button" class="link title" data-act="openSong" data-id="${esc(s.id)}" style="color:inherit;font-weight:600">${esc(i.name)}</button><div class="muted" style="font-size:.8rem">${esc(s.title)} · ${t("stages."+s.stage)}</div></div>${stChip(i.status)}</div>`})));
   return tk.concat(pr).sort((a,b)=>a.k-b.k||a.d.localeCompare(b.d)).slice(0,n)}
 function urgentPanel(){const de=S.lang==="de",l=urgentItems(3),open=D.tasks.filter(x=>x.owners.includes(S.me)&&x.status!=="done").length,parts=myParts(S.me).reduce((n,x)=>n+x.items.filter(i=>i.status!=="done").length,0);
-  return `<div class="panel" data-area="tasks" data-defc="${l.length?0:1}"><div class="panel-head"><h2>${de?"Deine Aufgaben":"Your tasks"}</h2><button type="button" class="link" data-nav="tasks">${de?"alle":"all"} ›</button></div><div class="rows">${l.map(x=>x.html).join("")||`<p class="empty">${de?"Nichts Dringendes.":"Nothing urgent."}</p>`}</div><p class="muted urgentfoot">${open} ${de?"offene Aufgaben":"open tasks"} · ${parts} ${de?"offene Parts":"open parts"}</p></div>`}
-function feedPanel(){if(S.feedHidden||!Array.isArray(S.feed))return "";const rows=S.feed.map(feedRow).filter(Boolean);if(!rows.length)return "";const n=S.feedAll?rows.length:4;
-  return `<div class="panel feed" data-area="neutral"><div class="panel-head"><h2>${S.feedHist?"Verlauf · 14 Tage":"Neu seit deinem letzten Besuch"}</h2><span class="chip acc">${rows.length}</span></div><div class="rows">${rows.slice(0,n).join("")}</div>
-  <p class="muted feedfoot">${rows.length>n?`<button type="button" class="link" data-act="feedMore">+ ${rows.length-n} weitere</button> · `:""}${S.feedHist?`<button type="button" class="link" data-act="feedHistClose">Verlauf schließen</button>`:`<button type="button" class="link" data-act="feedSeen">alles als gesehen markieren</button>`}</p></div>`}
-addEventListener("resize",()=>{clearTimeout(window._np);window._np=setTimeout(numberPanels,150)});
+  return `<div class="panel" data-area="tasks" data-defc="${l.length?0:1}"><div class="panel-head"><h2>${de?"Deine Aufgaben":"Your tasks"}</h2><button type="button" class="link" data-nav="tasks">${de?"alle":"all"} ›</button></div><div class="rows">${l.map(x=>x.html).join("")||`<p class="empty">${de?"Nichts Dringendes.":"Nothing urgent."}</p>`}</div><p class="muted urgentfoot">${open} ${de?"offene Aufgaben":"open tasks"}, ${parts} ${de?"offene Parts":"open parts"}</p></div>`}
+// 22.12.2026: legt jemand mehrere Aufgaben an oder erledigt mehrere, steht dort eine Zeile zum Aufklappen
+function feedGroups(l){const de=S.lang==="de",out=[],by={};l.forEach(e=>{const html=feedRow(e);if(!html)return;
+    const kind=e.entity!=="tasks"?"":e.action==="create"?"new":e.action!=="comment"&&e.action!=="delete"&&/(^| · )done$/.test(String(e.summary||""))?"done":"";
+    const k=kind&&e.by+"|"+kind+"|"+new Date(e.at).toDateString();if(!k){out.push({rows:[html]});return}
+    if(by[k])by[k].rows.push(html);else out.push(by[k]={rows:[html],e,kind})});
+  return out.map(g=>g.rows.length<2?g.rows[0]:`<details class="fgroup"><summary class="row feedrow">${avatarHtml(mem(g.e.by))}<span class="grow"><span class="ftxt"><b>${esc(nm(g.e.by))}</b> ${de?`hat ${g.rows.length} Aufgaben ${g.kind==="new"?"angelegt":"erledigt"}`:`${g.kind==="new"?"added":"finished"} ${g.rows.length} tasks`}</span><span class="muted fwhen">${feedAgo(g.e.at)}</span></span><span class="fmore" aria-hidden="true">›</span></summary>${g.rows.join("")}</details>`)}
+function feedPanel(){if(S.feedHidden||!Array.isArray(S.feed))return "";const rows=feedGroups(S.feed);if(!rows.length)return "";const n=S.feedAll?rows.length:3;
+  return `<div class="panel feed" data-area="neutral"><div class="panel-head"><h2>${S.feedHist?"Verlauf, 14 Tage":"Neu in der Band"}</h2></div><div class="rows">${rows.slice(0,n).join("")}</div>
+  <p class="muted feedfoot">${rows.length>n?`<button type="button" class="link" data-act="feedMore">+ ${rows.length-n} weitere</button>`:""}${S.feedHist?`<button type="button" class="link" data-act="feedHistClose">Verlauf schließen</button>`:`<button type="button" class="link" data-act="feedSeen">alles als gesehen markieren</button>`}</p></div>`}
 function toast(msg,ms){const r=document.getElementById("toastRoot");r.innerHTML=`<div class="toast" role="status">${esc(msg)}</div>`;clearTimeout(toast.h);toast.h=setTimeout(()=>r.innerHTML="",ms||2200)}
 
 /* ---------- pieces ---------- */
@@ -436,6 +440,10 @@ function taskMetaEdit(tk){const cur=tk.link?tk.link.type+":"+tk.link.id:"";
   const opts=[`<option value="">${t("none")}</option>`,...D.songs.map(s=>`<option value="song:${esc(s.id)}" ${cur==="song:"+s.id?"selected":""}>♪ ${esc(s.title)}</option>`),...D.projects.filter(p=>!(D.projectsDone||[]).includes(p.id)||cur==="project:"+p.id).map(p=>`<option value="project:${esc(p.id)}" ${cur==="project:"+p.id?"selected":""}>${esc(p.title)}</option>`)].join("");
   return `<div class="tmeta"><div><div class="label" style="margin-top:12px"><label for="tl-${esc(tk.id)}">${t("link")}</label></div><select id="tl-${esc(tk.id)}" data-act="taskLink" data-id="${esc(tk.id)}">${opts}</select></div>
   <div><div class="label" style="margin-top:12px"><label for="tp-${esc(tk.id)}">${t("priority")}</label></div><select id="tp-${esc(tk.id)}" data-act="taskPrio" data-id="${esc(tk.id)}">${["mid","high","low"].map(k=>`<option value="${k}" ${(tk.prio||"mid")===k?"selected":""}>${t("prio."+k)}</option>`).join("")}</select></div></div>`}
+// Fälligkeit in Worten: "3 Tage überfällig", "heute", "bis Samstag", "bis 12.01.2027"
+function dueText(tk){if(!tk.due)return "";const de=S.lang==="de",d=pd(tk.due),n=Math.round((d-TODAY)/864e5);if(tk.status==="done")return fmt(tk.due);
+  if(n<0)return de?(n===-1?"1 Tag":-n+" Tage")+" überfällig":(n===-1?"1 day":-n+" days")+" overdue";if(n===0)return t("today");if(n===1)return de?"bis morgen":"by tomorrow";
+  return (de?"bis ":"by ")+(n<7?d.toLocaleDateString(de?"de-DE":"en-GB",{weekday:"long"}):fmt(tk.due))}
 function prioChip(p){return p==="high"?`<span class="chip bad">${t("prio.high")}</span>`:p==="low"?`<span class="chip">${t("prio.low")}</span>`:""}
 function canTask(tk){return canAll()||tk.owners.includes(S.me)||projTask(tk)}
 function linkName(l){if(!l)return "";if(l.type==="song"){const s=D.songs.find(x=>x.id===l.id);return s?"♪ "+s.title:""}if(l.type==="project"){const p=D.projects.find(x=>x.id===l.id);return p?p.title:""}if(l.type==="session"){const s=D.sessions.find(x=>x.id===l.id);return s?t("session")+" "+fmt(s.date):""}return ""}
@@ -447,12 +455,12 @@ function projShort(title,pt){
 function taskRow(tk,inProj){
   const proj=inProj&&typeof inProj==="object"?inProj:null,shown=proj?projShort(tk.title,proj.title):tk.title;
   const can=canTask(tk), cls=tk.status==="done"?"done":tk.status==="prog"?"prog":"";
-  const subs=tk.subs.length?`<span class="chip">${tk.subs.filter(s=>s.d).length}/${tk.subs.length}</span>`:"";
-  const com=tk.comments.length?`<span class="chip">💬 ${tk.comments.length}</span>`:"";
-  return `<div class="row"><button type="button" class="check ${cls}" data-act="cycleTask" data-id="${esc(tk.id)}" ${can?"":"disabled"} aria-label="${t("status")}: ${t("st."+tk.status)}">${tk.status==="done"?tick:""}</button>
+  // 22.12.2026: eine ruhige Textzeile statt farbiger Schilder; Rot nur, wenn etwas überfällig ist
+  const over=isOver(tk),meta=[dueText(tk),tk.status==="prog"?t("st.prog"):"",tk.prio==="high"&&tk.status!=="done"?(S.lang==="de"?"wichtig":"important"):"",tk.link&&!proj?linkName(tk.link).replace("♪ ",""):"",tk.subs.length?tk.subs.filter(s=>s.d).length+(S.lang==="de"?" von ":" of ")+tk.subs.length:"",tk.comments.length?tk.comments.length+(S.lang==="de"?(tk.comments.length>1?" Kommentare":" Kommentar"):" comments"):""].filter(Boolean);
+  const solo=tk.owners.length===1&&tk.owners[0]===S.me;
+  return `<div class="row task${over?" over":""}"><button type="button" class="check ${cls}" data-act="cycleTask" data-id="${esc(tk.id)}" ${can?"":"disabled"} aria-label="${t("status")}: ${t("st."+tk.status)}">${tk.status==="done"?tick:""}</button>
   <div class="grow"><button type="button" class="link title ${tk.status==="done"?"struck":""}" data-act="openTask" data-id="${esc(tk.id)}" style="color:inherit"${shown!==tk.title?` title="${esc(tk.title)}"`:""}>${esc(shown)}</button>
-  <div class="muted" style="font-size:.8rem;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px">${ownersHtml(tk.owners)}${tk.link&&!proj?" · "+esc(linkName(tk.link)):""} ${subs}${com}${tk.vis==="leaders"?`<span class="chip lchip">${S.lang==="de"?"nur Leitung":"leaders"}</span>`:""}</div></div>
-  <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${prioChip(tk.prio)}${dueChip(tk)}</div></div>`}
+  <div class="tmetaline">${meta.map((m,i)=>i===0&&over?`<b class="late">${esc(m)}</b>`:esc(m)).join(", ")}${solo&&!proj?"":`${meta.length?"<br>":""}${ownersHtml(tk.owners)}`}${tk.vis==="leaders"?` <span class="chip lchip">${S.lang==="de"?"nur Leitung":"leaders"}</span>`:""}</div></div></div>`}
 // project manager overview: every open task, grouped by project, plus who is carrying what
 function overviewPage(){
   const de=S.lang==="de",open=D.tasks.filter(x=>x.status!=="done"),over=open.filter(isOver);
@@ -545,32 +553,36 @@ function songStairs(){const ST=STAGES.filter(k=>k!=="liverec");const de=S.lang==
 function rsvpCounts(g){return `<div class="rc"><div class="rc-tiles">${g.map(([l,n,k])=>`<div class="rc-${k}"><b>${n.length}</b><span>${l}</span></div>`).join("")}</div>${g.filter(x=>x[1].length).map(([l,n])=>`<div class="rc-names"><b>${l}:</b> ${esc(n.join(", "))}</div>`).join("")}</div>`}
 function nextSession(){return D.sessions.filter(s=>pd(s.date)>=TODAY&&!isLeitung(s)&&!isGruppe(s)).sort((a,b)=>a.date.localeCompare(b.date))[0]}
 function dateBox(s){const d=pd(s.date);return `<div class="date"><b>${d.getDate()}</b><span>${d.toLocaleDateString(S.lang==="de"?"de-DE":"en-GB",{month:"short"})}</span></div>`}
-function rsvp(s){const v=s.rsvp[S.me];return `<div class="rsvp">${["yes","no"].map(k=>`<button type="button" data-act="rsvp" data-id="${esc(s.id)}" data-v="${k}" aria-pressed="${v===k}">${t(k)}</button>`).join("")}</div>`}
-function songCard(s){const p=progress(s);return `<button type="button" class="card" data-act="openSong" data-id="${esc(s.id)}"><span class="t">${esc(s.title)}</span><span class="m">${s.key?`<span class="mono">${esc(s.key)}</span>`:""}${s.tempo?`<span class="mono">${esc(s.tempo)} bpm</span>`:""}${s.rec==="live"?`<span class="chip acc">Live</span>`:""}${(s.releases||[]).map(r=>`<span class="chip rel">${t(r.kind)} ${r.date?fmt(r.date):"?"}</span>`).join("")}${s.parts.length?`<span>${s.parts.filter(x=>showPart(s,x)&&x.status==="done").length}/${s.parts.filter(x=>showPart(s,x)).length} ${t("parts")}</span>`:""}</span><div class="prog"><i style="width:${p}%"></i></div></button>`}
+function rsvp(s){const v=s.rsvp[S.me];return `<div class="rsvp">${["yes","no"].map(k=>`<button type="button" data-act="rsvp" data-id="${esc(s.id)}" data-v="${k}" aria-pressed="${v===k}">${S.lang==="de"?(k==="yes"?"Ich bin dabei":"Kann nicht"):t(k)}</button>`).join("")}</div>`}
+// 22.12.2026: Kachel zeigt die Tonart, darunter Phase und Tempo, dann eigene offene Parts
+function songCard(s,g){const de=S.lang==="de",mine=(myParts(S.me).find(x=>x.s.id===s.id)||{items:[]}).items.filter(i=>i.status!=="done").map(i=>i.name.split(" · ")[0]),k=String(s.key||"").trim();
+  const ps=s.parts.filter(x=>showPart(s,x)),l1=[t("stages."+s.stage),s.tempo?s.tempo+" bpm":"",s.rec==="live"?"Live":""].filter(Boolean).join(", "),pn=ps.length?`${ps.filter(x=>x.status==="done").length}/${ps.length}`:"";
+  const rel=(s.releases||[]).map(r=>t(r.kind)+" "+(r.date?fmt(r.date):"?")).join(", ");
+  return `<button type="button" class="card scard g${g||0}" data-act="openSong" data-id="${esc(s.id)}"><span class="skey${k.length>2?" long":""}" aria-hidden="true">${k?esc(k):icon("songs")}</span><span class="stext"><span class="t">${esc(s.title)}</span><span class="m">${k?`<span class="sr">${de?"Tonart":"Key"} ${esc(k)}, </span>`:""}${esc(l1)}</span>${rel?`<span class="m">${esc(rel)}</span>`:""}${mine.length?`<span class="m smine">${de?"Offen für dich":"Open for you"}: ${esc(mine.join(", "))}</span>`:""}</span>${pn?`<span class="spn" title="${de?"Parts fertig":"Parts done"}"><span class="sr">${de?"Parts fertig":"Parts done"}: </span>${pn}</span>`:""}<span class="sgo" aria-hidden="true">›</span></button>`}
 
 /* ---------- views ---------- */
 const VIEWS={
 dashboard(){
-  // 28.10.2026 Startseite nach Vorschlag 1: nur drei Fragen. Was ist neu? Was steht an? Was ist dringend?
+  // 22.12.2026 (Oti, Richtung A Klar): erst was ansteht (mit Retreat Plan), dann eigene Aufgaben, dann Neues
   const de=S.lang==="de";
-  return `<figure class="heroimg" role="img" aria-label="Raum Worship"></figure><div class="dash dash3"><div class="dcol">
-  ${feedPanel()||`<div class="panel feed feedempty" data-area="neutral"><div class="panel-head"><h2>${de?"Neu seit deinem letzten Besuch":"New since your last visit"}</h2></div><p class="empty">${de?"Nichts Neues. Alles gesehen.":"Nothing new."}</p><p class="muted feedfoot"><button type="button" class="link" data-act="feedHist">${de?"Verlauf der letzten 14 Tage ansehen":"Show the last 14 days"}</button></p></div>`}
-  </div><div class="dcol">
+  return `<figure class="heroimg" role="img" aria-label="Raum Worship"></figure><header class="today"><h1>${t("dashboard")}</h1><p class="muted">${TODAY.toLocaleDateString(de?"de-DE":"en-GB",{weekday:"long",day:"numeric",month:"long"})}</p></header><div class="dash dash3"><div class="dcol">
   ${nextPanel()}
   ${urgentPanel()}
+  </div><div class="dcol">
+  ${feedPanel()||`<div class="panel feed feedempty" data-area="neutral"><div class="panel-head"><h2>${de?"Neu in der Band":"New in the band"}</h2></div><p class="empty">${de?"Nichts Neues. Alles gesehen.":"Nothing new."}</p><p class="muted feedfoot"><button type="button" class="link" data-act="feedHist">${de?"Verlauf der letzten 14 Tage ansehen":"Show the last 14 days"}</button></p></div>`}
   </div></div>`},
 songs(){
-  const groups=[...STAGES,"tbd"].filter(k=>k!=="liverec"||D.songs.some(s=>s.rec==="live"));
-  const board=groups.map(k=>{const l=D.songs.filter(s=>s.stage===k);return `<div class="col"><h3><span>${t("stages."+k)}</span><span class="mono muted">${l.length}</span></h3>${l.map(songCard).join("")}</div>`}).join("");
-  const list=groups.map(k=>{const l=D.songs.filter(s=>s.stage===k);if(!l.length)return "";return `<div><h2 class="stagehead">${t("stages."+k)}<span class="cnt">${l.length}</span></h2><div class="grid" style="gap:8px">${l.map(songCard).join("")}</div></div>`}).join("");
-  return `${canSongs()?`<div class="tabs"><button type="button" class="btn primary small" data-act="newSong" style="margin-left:auto">+ ${S.lang==="de"?"Neuer Song":"New song"}</button></div>`:""}<div class="panel" data-area="songs" data-defc="1"><div class="panel-head"><h2>${t("songsByStage")}</h2></div>${songStairs()}</div><div class="board">${board}</div><div class="glist">${list}</div>`},
+  // 22.12.2026 (Oti, Richtung A Klar): drei Gruppen statt neun Phasen, die genaue Phase steht am Song
+  const de=S.lang==="de",G=[[de?"Schreiben":"Writing",["idea","writing","rawdemo"]],[de?"Aufnehmen":"Recording",["arrangement","vocalarr","production","liverec"]],[de?"Fertigstellen":"Finishing",["mix","release"]],[t("stages.tbd"),["tbd"]]];
+  const list=G.map(([name,st],i)=>{const l=D.songs.filter(s=>st.includes(s.stage)).sort((x,y)=>st.indexOf(x.stage)-st.indexOf(y.stage)||x.title.localeCompare(y.title));return l.length?`<section><h2 class="stagehead">${name}</h2><div class="slist">${l.map(s=>songCard(s,i)).join("")}</div></section>`:""}).join("");
+  return `${canSongs()?`<div class="tabs"><button type="button" class="btn primary small" data-act="newSong" style="margin-left:auto">+ ${de?"Neuer Song":"New song"}</button></div>`:""}<div class="sgroups">${list||`<p class="empty">${t("nothing")}</p>`}</div><div class="panel stairpanel" data-area="songs" data-defc="1"><div class="panel-head"><h2>${t("songsByStage")}</h2></div>${songStairs()}</div>`},
 tasks(){
   // 29.10.2026 Entwurf B: Aufgaben nach Datum gruppiert, Parts als eigener Reiter (Richards Feedback "zu überladen")
   const de=S.lang==="de";let f=S.taskFilter;if(f==="over")f="mine";
   const open=D.tasks.filter(x=>x.status!=="done");
   const pl=myParts(S.me),po=pl.reduce((n,x)=>n+x.items.filter(i=>i.status!=="done").length,0);
   const tab=(k,lab)=>`<button type="button" data-act="taskFilter" data-v="${k}" aria-pressed="${f===k}">${lab}</button>`;
-  const head=`<div class="tabs tsimple">${tab("mine",de?"Aufgaben":"Tasks")}${tab("parts",(de?"Parts":"Parts")+(po?` <b>${po}</b>`:""))}${tab("all",t("allTasks"))}${tab("done",t("done"))}${isLeader()?tab("ov",de?"Übersicht":"Overview"):""}<button type="button" class="btn primary small" data-act="newTask" style="margin-left:auto">+ ${de?"Neu":"New"}</button></div>`;
+  const head=`<div class="tbar"><div class="tabs tsimple">${tab("mine",de?"Aufgaben":"Tasks")}${tab("parts",(de?"Parts":"Parts")+(po?` <b>${po}</b>`:""))}${tab("all",t("allTasks"))}${tab("done",t("done"))}${isLeader()?tab("ov",de?"Übersicht":"Overview"):""}</div><button type="button" class="btn primary plus" data-act="newTask" aria-label="${de?"Neue Aufgabe":"New task"}">+</button></div>`;
   if(f==="ov"&&isLeader())return head+overviewPage();
   if(f==="parts")return head+`<div class="panel"><div class="rows">${pl.map(({s,items})=>{const o=items.filter(i=>i.status!=="done");return `<div class="row trow"><div class="grow"><button type="button" class="link title" data-act="openSong" data-id="${esc(s.id)}" style="color:inherit;font-weight:600">${esc(s.title)}</button><div class="muted ts">${o.length?esc(o.map(i=>i.name).join(", ")):(de?"alles erledigt":"all done")}</div></div><span class="chip">${t("stages."+s.stage)}</span></div>`}).join("")||`<p class="empty">${t("nothing")}</p>`}</div></div>`;
   if(f==="done"){const l=D.tasks.filter(x=>x.status==="done").sort((a,b)=>(b.due||"").localeCompare(a.due||""));return head+`<div class="panel"><div class="rows">${l.map(taskRow).join("")||`<p class="empty">${t("nothing")}</p>`}</div></div>`}
@@ -578,7 +590,7 @@ tasks(){
   const wk=new Date(TODAY.getTime()+7*864e5);
   const g=[[de?"Überfällig":"Overdue",x=>isOver(x)],[de?"Diese Woche":"This week",x=>!isOver(x)&&x.due&&pd(x.due)<=wk],[de?"Später":"Later",x=>x.due&&pd(x.due)>wk],[de?"Ohne Datum":"No date",x=>!x.due]];
   const srt=a=>a.sort((x,y)=>(f==="all"?(y.owners.includes(S.me)-x.owners.includes(S.me)):0)||(x.due||"9").localeCompare(y.due||"9"));
-  const body=g.map(([h,fn])=>{const r=srt(l.filter(fn));return r.length?`<div class="tgh">${h} <span>${r.length}</span></div><div class="rows">${r.map(taskRow).join("")}</div>`:""}).join("");
+  const body=g.map(([h,fn])=>{const r=srt(l.filter(fn));return r.length?`<div class="tgh" role="heading" aria-level="2">${h}</div><div class="rows">${r.map(taskRow).join("")}</div>`:""}).join("");
   return head+`<div class="panel tgroups">${body||`<p class="empty">${t("nothing")}</p>`}</div>`},
 sessions(){
   const f=S.sessFilter, up=D.sessions.filter(s=>pd(s.date)>=TODAY).sort((a,b)=>a.date.localeCompare(b.date)), past=D.sessions.filter(s=>pd(s.date)<TODAY).sort((a,b)=>b.date.localeCompare(a.date));
