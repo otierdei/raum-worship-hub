@@ -368,6 +368,14 @@ function publicMember_(m, viewer) {
   }
   return o;
 }
+// Retreat Plan (22.12.2026): jeder bekommt nur den Gesamtplan und den eigenen Plan, auch die Leitung. Die Inhalte liegen in settings, nie im Repo.
+function retreatFor_(me, r) {
+  if (!r || typeof r !== "object" || Array.isArray(r)) return null;
+  const own = obj_(r.own), has = Object.prototype.hasOwnProperty.call(own, me.id);
+  const o = { title: r.title, date: r.date, end: r.end, time: r.time || "", place: r.place || "", all: r.all || "", mine: has ? String(own[me.id]) : "" };
+  if (isLeader_(me)) o.missing = arr_(r.missing);
+  return o;
+}
 function bootstrap_(me) {
   const data = {
     me: publicMember_(me, me),
@@ -387,6 +395,7 @@ function bootstrap_(me) {
   data.vision = st.vision && typeof st.vision === "object" ? st.vision : null;
   // fertige Projekte (18.11.2026): IDs in settings, damit die Tabelle projects keine neue Spalte braucht
   data.projectsDone = Array.isArray(st.projects_done) ? st.projects_done.map(String) : [];
+  data.retreat = retreatFor_(me, st.retreat);
   // ausdrückliche Einwilligung für Gebet und Impulse (Art. 9 Abs. 2 lit. a DSGVO, 18.11.2026)
   data.prayerConsent = prayerConsentOf_(me);
   // finances are open for every member to read (transparency, decided 09.10.); only leaders change them
@@ -966,6 +975,22 @@ const ACTIONS = {
     setting_("projects_done", l);
     log_(me, b.done ? "projectDone" : "projectReopen", "projects", id, p.title);
     return { done: l };
+  },
+  saveRetreat: (b, me) => {
+    need_(isLeader_(me), "Den Retreat Plan pflegt nur die Leitung.");
+    const r = obj_(b.retreat), own = {}, ids = readAll_("members").map(m => m.id);
+    need_(String(r.title || "").trim() && dateOk_(r.date) && dateOk_(r.end) && r.end >= r.date, "Titel, Anfang und Ende fehlen.");
+    need_(typeof r.all === "string" && r.all.trim() && r.all.length < 40000, "Der Gesamtplan fehlt oder ist zu lang.");
+    Object.keys(obj_(r.own)).forEach(id => {
+      need_(ids.indexOf(id) >= 0, "Mitglied nicht gefunden.");
+      need_(typeof r.own[id] === "string" && r.own[id].length < 12000, "Ein persönlicher Plan ist zu lang.");
+      own[id] = r.own[id];
+    });
+    need_(Object.keys(own).length > 0, "Es fehlen die persönlichen Pläne.");
+    const v = { title: String(r.title).trim().slice(0, 80), date: r.date, end: r.end, time: String(r.time || "").slice(0, 40), place: String(r.place || "").slice(0, 80), all: r.all, own: own, missing: arr_(r.missing).slice(0, 40).map(x => String(x).slice(0, 40)) };
+    setting_("retreat", v);
+    log_(me, "saveRetreat", "retreat", "", Object.keys(own).length + " Pläne");
+    return retreatFor_(me, v);
   },
   saveVision: (b, me) => {
     need_(isLeader_(me), "Die Vision pflegt nur die Leitung.");
