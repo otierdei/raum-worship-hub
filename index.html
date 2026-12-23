@@ -325,7 +325,7 @@ img.avatar[data-act]{cursor:zoom-in}
   .app{grid-template-columns:1fr}
   .side{display:none}
   main{padding-inline:16px;padding-block:12px 96px}
-  .bottom{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .bottom{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
   .bottom button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;font-size:.7rem;color:var(--muted);position:relative}
   .bottom button[aria-current="page"]{color:var(--accent)}
   .bottom .badge{position:absolute;top:2px;left:calc(50% + 6px);height:16px;min-width:16px;font-size:.62rem}
@@ -861,6 +861,10 @@ div.avatar,span.avatar,.chip.acc{color:color-mix(in srgb,var(--accent) 82%,var(-
 .hits{background:var(--card)}.hits button{display:block;width:100%;min-height:48px;padding:10px 14px;border:0;border-top:1px solid var(--line);background:none;color:var(--fg);text-align:left;font:inherit;cursor:pointer}.hits button:first-child{border-top:0}
 .hits button:hover{background:var(--sunk)}.hits button:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
 .ht{display:block;font-weight:600;overflow-wrap:anywhere}.hits .muted{display:block;font-size:.9rem}
+/* ===== 23.12.2026 Band statt Mehr ===== */
+.bandimg{height:180px;background:url("img/band.jpg") 50% 34%/cover}@media (min-width:900px){.bandimg{height:280px}#topBack{display:none}}
+.bandlist button{display:flex;align-items:center;gap:14px;min-height:56px}.bandlist .ht{flex:1}.bandlist .ico{flex:none;width:24px;height:24px}
+#topBack .link{min-height:44px;display:inline-flex;align-items:center;gap:6px;color:var(--muted);margin-top:-8px}
 </style>
 
 <div class="app">
@@ -871,7 +875,7 @@ div.avatar,span.avatar,.chip.acc{color:color-mix(in srgb,var(--accent) 82%,var(-
   </aside>
   <main>
     <div class="top">
-      <h1 id="title"></h1>
+      <div class="ttl"><span id="topBack"></span><h1 id="title"></h1></div>
       <div class="who">
         <span id="topSearch"></span>
         <button type="button" class="mebtn" id="meBtn" data-act="openMember" aria-label="Mein Profil"><span id="meAv"></span><span class="chip acc" id="meName"></span></button>
@@ -887,4 +891,4 @@ div.avatar,span.avatar,.chip.acc{color:color-mix(in srgb,var(--accent) 82%,var(-
 <div id="sheetRoot"></div>
 <div id="toastRoot"></div>
 
-<script src="app.js?v=32"></script>
+<script src="app.js?v=33"></script>

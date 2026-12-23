@@ -1,6 +1,6 @@
 /* ---------- i18n ---------- */
 const T={
-de:{dashboard:"Heute",songs:"Songs",tasks:"Aufgaben",sessions:"Sessions",projects:"Projekte",ideas:"Ideen",members:"Mitglieder",vision:"Vision & Werte",prayer:"Gebet & Impulse",more:"Mehr",privacy:"Datenschutz",back:"Zurück",
+de:{dashboard:"Heute",songs:"Songs",tasks:"Aufgaben",sessions:"Sessions",projects:"Projekte",ideas:"Ideen",members:"Mitglieder",vision:"Vision & Werte",prayer:"Gebet & Impulse",more:"Band",privacy:"Datenschutz",back:"Zurück",
 proto:"Prototyp mit Beispieldaten",viewAs:"Ansicht als",nextSession:"Nächste Session",coming:"Kommst du?",yes:"Ja",no:"Nein",maybe:"Vielleicht",
 overdue:"Überfällig",myTasks:"Meine Aufgaben",allTasks:"Alle",open:"Offen",inprog:"In Arbeit",done:"Erledigt",songsByStage:"Songs nach Phase",
 releases:"Anstehende Releases",nothing:"Nichts offen.",due:"fällig",today:"heute",prio:{high:"Hoch",mid:"Mittel",low:"Niedrig"},priority:"Priorität",
@@ -21,7 +21,7 @@ nextStepsNote:"Die echte App lädt diese Daten aus dem Google Sheet. Änderungen
 expense:"Ausgaben",balance:"Stand",addSub:"Teilaufgabe hinzufügen",attendees:"Anwesend",yesCount:"Zusagen",
 liveNote:"Live Recording: Tracks und Click aus der Studioproduktion laufen live mit.",lineup:"Live Lineup",event:"Event",
 moveOnHint:"Weiter erst, wenn dieser Schritt unten erledigt ist.",releasesTitle:"Releases",money:"Finanzen",invoices:"Rechnungen",invoiceNew:"Rechnung erfassen",vendor:"Von",invNr:"Rechnungsnr.",items:"Leistung",amount:"Betrag (€)",paid:"bezahlt",unpaid:"offen",startBalance:"Start",spent:"Ausgegeben",invHint:"Die PDF kommt in Drive in den Ordner Rechnungen. Bankdaten aus Rechnungen werden in der App nicht angezeigt.",forSong:"Für Song",date:"Datum",hello:"Willkommen bei Raum Hub",enterCode:"Gib deinen Code ein. Du bekommst ihn von der Leitung per WhatsApp.",enterCode8:"Gib deinen 8 stelligen Code ein. Du bekommst ihn von der Leitung per WhatsApp. Bei einem älteren Code mit 6 Ziffern öffne bitte deinen Einladungslink.",whoAreYou:"Wer bist du?",login:"Anmelden",logout:"Abmelden",loading:"Lädt…",noLink:"Öffne bitte deinen persönlichen Link aus WhatsApp.",invite:"Einladen",inviteTitle:"Einladung",inviteHint:"Schick das per WhatsApp. Der Code gilt 14 Tage und funktioniert im Browser und in der installierten App.",copy:"Kopieren",production:"Produktion",errSave:"Nicht gespeichert",offline:"Keine Verbindung. Bitte später nochmal.",pdfDone:"PDF liegt in Protokolle › Creative Sessions",memoLink:"Sprachmemo Link (Drive)",pdfLink:"PDF Link (Drive)",installHint:"Auf dem iPhone: Teilen › Zum Home Bildschirm. Danach in der App einmal den Code eingeben.",leadDoes:"Lead Vocal baut es",celloQ:"Cello in diesem Song",links:"Drive Links",addLink:"Link hinzufügen",linkLabel:"Bezeichnung",linkUrl:"Drive Link (https://…)",myParts:"Meine Songs und Parts",quick:"Drive Ordner",noParts:"Dir ist noch kein Part zugeteilt.",exportOld:"Meine Klicks aus älteren Versionen kopieren",exportHint:"Kopiert deine Änderungen aus den vorherigen Prototyp Versionen. Füge den Text danach im Chat mit Claude ein.",copied:"Kopiert. Jetzt im Chat einfügen.",selectCopy:"Text markieren und kopieren:",badUrl:"Bitte einen Link mit https:// eingeben.",helpers:"Hilfe",vocalArr:"Vocal Arrangement",instrArr:"Instrumental Arrangement"},
-en:{dashboard:"Home",songs:"Songs",tasks:"Tasks",sessions:"Sessions",projects:"Projects",ideas:"Ideas",members:"Members",vision:"Vision & values",prayer:"Prayer & thoughts",more:"More",privacy:"Privacy",back:"Back",
+en:{dashboard:"Home",songs:"Songs",tasks:"Tasks",sessions:"Sessions",projects:"Projects",ideas:"Ideas",members:"Members",vision:"Vision & values",prayer:"Prayer & thoughts",more:"Band",privacy:"Privacy",back:"Back",
 proto:"Prototype with sample data",viewAs:"View as",nextSession:"Next session",coming:"Are you coming?",yes:"Yes",no:"No",maybe:"Maybe",
 overdue:"Overdue",myTasks:"My tasks",allTasks:"All",open:"Open",inprog:"In progress",done:"Done",songsByStage:"Songs by stage",
 releases:"Upcoming releases",nothing:"Nothing open.",due:"due",today:"today",prio:{high:"High",mid:"Medium",low:"Low"},priority:"Priority",
@@ -56,7 +56,7 @@ const API="https://raumhub.othniel-erdei.workers.dev/";
 /* ---------- Datenschutzhinweis (16.11.2026) ---------- */
 // Kontaktadresse für den Datenschutzhinweis: nur hier ändern, alle Texte nutzen diese Konstante
 const LEGAL_MAIL="raumworship@gmail.com";
-// Text ohne Anmeldung erreichbar (Login Seite) und nach der Anmeldung unter Mehr. {MAIL} wird durch LEGAL_MAIL ersetzt.
+// Text ohne Anmeldung erreichbar (Login Seite) und nach der Anmeldung unter Band. {MAIL} wird durch LEGAL_MAIL ersetzt.
 const LEGAL={
 de:{
 privacy:{title:"Datenschutzhinweis",intro:"Hier steht, welche Daten Raum Hub verarbeitet, wozu, wer sie sieht und welche Rechte du hast.",sections:[
@@ -99,12 +99,12 @@ privacy:{title:"Datenschutzhinweis",intro:"Hier steht, welche Daten Raum Hub ver
 "Push Nachrichten: Adresse deines Geräts, bis du Push ausschaltest oder dich abmeldest. Ist die Anmeldung abgelaufen oder dein Zugang aus, geht nichts mehr raus, und die App löscht die Adresse. Verschickte Nachrichten löscht die App nach etwa 2 Tagen.",
 "Einwilligung für Gebet und Impulse: bis du sie widerrufst. Beim Widerruf löscht die App deine Beiträge, Kommentare, Gebetszusagen und Reaktionen in diesem Bereich."]},
 {h:"Speicherung auf deinem Gerät",p:["Raum Hub setzt keine Cookies, nutzt keine Analyse oder Tracking Dienste, zeigt keine Werbung und lädt keine Schriften oder Skripte von fremden Servern.","Im Speicher deines Browsers (localStorage) legt die App ab: deinen Anmeldeschlüssel, die Mitglieds ID aus deinem Einladungslink, eine Kopie der App Daten für einen schnellen Start, Entwürfe von Protokollen und angefangene Eingaben (höchstens 7 Tage), den Zeitpunkt deiner letzten Aktualisierung und deines letzten Besuchs für „Was ist neu“, welche Bereiche du eingeklappt hast, deine Haken im Retreat Plan, ob Push auf diesem Gerät an ist, und die Sprache. Ein Service Worker legt die Dateien der App (Seite, Symbole, Bilder, Schriften) im Cache ab, damit sie schneller lädt. Die Daten der Band legt er dort nicht ab.","Diese Speicherung ist für die von dir genutzten Funktionen nötig (§ 25 Abs. 2 Nr. 2 TDDDG). Beim Abmelden löscht die App auf diesem Gerät den Anmeldeschlüssel, die Datenkopie, alle Entwürfe und die Haken im Retreat Plan. Die übrigen Einträge kannst du in den Einstellungen deines Browsers löschen."]},
-{h:"Deine Rechte",p:["Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Einer Verarbeitung nach Art. 6 Abs. 1 lit. f DSGVO kannst du aus Gründen, die sich aus deiner besonderen Situation ergeben, widersprechen (Art. 21). Eine Einwilligung kannst du jederzeit mit Wirkung für die Zukunft widerrufen (Art. 7 Abs. 3), unter Mehr, Einstellungen, oder indem du uns schreibst.","Melde dich dafür bei der Leitung oder per E Mail: {MAIL}","Einiges kannst du selbst tun:"],list:[
+{h:"Deine Rechte",p:["Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Einer Verarbeitung nach Art. 6 Abs. 1 lit. f DSGVO kannst du aus Gründen, die sich aus deiner besonderen Situation ergeben, widersprechen (Art. 21). Eine Einwilligung kannst du jederzeit mit Wirkung für die Zukunft widerrufen (Art. 7 Abs. 3), unter Band, Einstellungen, oder indem du uns schreibst.","Melde dich dafür bei der Leitung oder per E Mail: {MAIL}","Einiges kannst du selbst tun:"],list:[
 "eigene Beiträge in Gebet und Impulse bearbeiten und löschen",
-"deine Einwilligung für Gebet und Impulse widerrufen (unter Mehr, Einstellungen)",
+"deine Einwilligung für Gebet und Impulse widerrufen (unter Band, Einstellungen)",
 "eigene Kommentare bei Aufgaben bearbeiten und löschen",
 "dein Profilbild ändern oder entfernen",
-"dich auf einem Gerät abmelden (unter Mehr, Einstellungen)"],after:["Du kannst dich außerdem bei einer Datenschutz Aufsichtsbehörde beschweren (Art. 77 DSGVO), zum Beispiel bei: Der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden Württemberg."]}],
+"dich auf einem Gerät abmelden (unter Band, Einstellungen)"],after:["Du kannst dich außerdem bei einer Datenschutz Aufsichtsbehörde beschweren (Art. 77 DSGVO), zum Beispiel bei: Der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden Württemberg."]}],
 stand:"Stand: 22.12.2026"}},
 en:{
 privacy:{title:"Privacy notice",intro:"This page explains which data Raum Hub processes, why, who can see it and what rights you have. The German version is the binding one.",sections:[
@@ -157,7 +157,7 @@ stand:"Last updated: 22.12.2026"}}};
 const LEGAL_KEYS=["privacy"];
 function legalMail(){return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(LEGAL_MAIL)?`<a href="mailto:${esc(LEGAL_MAIL)}">${esc(LEGAL_MAIL)}</a>`:`<span class="legalmiss">${esc(LEGAL_MAIL)}</span>`}
 const legalTxt=s=>esc(s).replace(/\{MAIL\}/g,legalMail());
-// gate: true auf der Login Seite (eigene Überschrift und Zurück zur Anmeldung), sonst Ansicht unter Mehr
+// gate: true auf der Login Seite (eigene Überschrift und Zurück zur Anmeldung), sonst Ansicht unter Band
 function legalPage(k,gate){const L=(LEGAL[S.lang]||LEGAL.de)[k];if(!L)return "";
   const back=`<button type="button" class="link legalback" data-legal="">‹ ${gate?esc(t("back")):esc(t("more"))}</button>`;
   return `<div class="legal">${gate?`${back}<h1 class="legalh">${esc(L.title)}</h1>`:""}${L.intro?`<p class="vtext">${legalTxt(L.intro)}</p>`:""}<div class="grid">${L.sections.map(x=>`<section class="panel"><h2>${esc(x.h)}</h2>${(x.p||[]).map(p=>`<p class="vtext">${legalTxt(p)}</p>`).join("")}${(x.list||[]).length?`<ul class="vlist">${x.list.map(i=>`<li>${legalTxt(i)}</li>`).join("")}</ul>`:""}${(x.after||[]).map(p=>`<p class="vtext" style="margin-top:10px">${legalTxt(p)}</p>`).join("")}</section>`).join("")}</div><p class="log legalstand">${esc(L.stand)}</p>${back}</div>`}
@@ -237,7 +237,7 @@ function prayerCard(p){const mineP=(p.pray||[]).includes(S.me),can=p.by===S.me||
 const PRAYER_CONSENT_V="2026-11-18";
 function prayerConsentHTML(){const de=S.lang==="de";return `<div class="panel pconsent" data-area="prayer"><h3 style="margin:0 0 8px">${de?"Bevor du teilst":"Before you share"}</h3>
   <p>${de?"Beiträge, Kommentare und Gebetszusagen in diesem Bereich können deinen Glauben und manchmal deine Gesundheit erkennen lassen. Das sind besonders geschützte Daten. Deshalb brauchen wir einmal deine ausdrückliche Einwilligung.":"Posts, comments and prayer commitments here can reveal your faith and sometimes your health. These are specially protected data, so we need your explicit consent once."}</p>
-  <form data-form="prayerConsent"><label class="pcheck"><input type="checkbox" name="ok" required> <span>${de?"Ich willige ausdrücklich ein, dass Raum Hub meine Beiträge, Kommentare, Gebetszusagen und Reaktionen in Gebet und Impulse speichert und allen angemeldeten Bandmitgliedern zeigt (Art. 9 Abs. 2 lit. a DSGVO). Die Einwilligung ist freiwillig. Ich kann sie jederzeit unter Mehr widerrufen; dann werden diese Angaben gelöscht.":"I explicitly consent that Raum Hub stores my posts, comments, prayer commitments and reactions in Prayer and shows them to all signed in band members (Art. 9(2)(a) GDPR). Consent is voluntary. I can withdraw it anytime under More; then these entries are deleted."}</span></label>
+  <form data-form="prayerConsent"><label class="pcheck"><input type="checkbox" name="ok" required> <span>${de?"Ich willige ausdrücklich ein, dass Raum Hub meine Beiträge, Kommentare, Gebetszusagen und Reaktionen in Gebet und Impulse speichert und allen angemeldeten Bandmitgliedern zeigt (Art. 9 Abs. 2 lit. a DSGVO). Die Einwilligung ist freiwillig. Ich kann sie jederzeit unter Band widerrufen; dann werden diese Angaben gelöscht.":"I explicitly consent that Raum Hub stores my posts, comments, prayer commitments and reactions in Prayer and shows them to all signed in band members (Art. 9(2)(a) GDPR). Consent is voluntary. I can withdraw it anytime under More; then these entries are deleted."}</span></label>
   <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn primary" type="submit">${de?"Einwilligen":"I consent"}</button><button type="button" class="link" data-legal="privacy">${de?"Datenschutzhinweis":"Privacy notice"}</button></div></form>
   <p class="muted" style="font-size:.85rem;margin:10px 0 0">${de?"Ohne Einwilligung kannst du hier lesen, aber nichts teilen. Alle anderen Bereiche funktionieren wie gewohnt.":"Without consent you can read here but not share. Everything else works as usual."}</p></div>`}
 function prayerConsentRow(){const de=S.lang==="de",c=D.prayerConsent;if(!c)return `<p class="note">${de?"Gebet und Impulse: keine Einwilligung erteilt.":"Prayer: no consent given."}</p>`;
@@ -332,19 +332,20 @@ const tick='<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
 
 /* ---------- shell ---------- */
 const NAV=()=>["dashboard","songs","tasks","sessions","projects","ideas","prayer","members","vision","money"];
-const BOTTOM=["dashboard","songs","tasks","sessions","more"];
+// 23.12.2026: vier Reiter. Unter "Band" (Seite "more") liegt alles, was die Gruppe betrifft, auch Sessions.
+const BOTTOM=["dashboard","songs","tasks","more"],MOREVIEWS=["sessions","projects","ideas","prayer","members","vision","money","privacy"];
 function myOpenCount(){return D.tasks.filter(x=>x.owners.includes(S.me)&&(isOver(x)||isToday(x))).length}
 function shell(){
   document.documentElement.lang=S.lang;
   document.getElementById("meName").textContent=me().name||"";
   {const mb=document.getElementById("meBtn");if(mb)mb.dataset.id=S.me||"";const ma=document.getElementById("meAv");const mm=me();if(ma)ma.innerHTML=mm&&mm.avatar&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(mm.avatar)?`<img class="avatar" src="${mm.avatar}" alt="">`:`<span class="avatar">${esc(((mm&&mm.name)||"?").slice(0,2))}</span>`}
+  document.getElementById("topBack").innerHTML=MOREVIEWS.includes(S.view)?`<button type="button" class="link" data-nav="more"><span aria-hidden="true">‹</span> ${t("more")}</button>`:"";
   document.getElementById("topSearch").innerHTML=searchBtn();
   document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===S.lang));
   const c=myOpenCount(), badge=c?`<span class="badge">${c}</span>`:"";
   document.body.dataset.area=areaOf(S.view);
   document.getElementById("sidenav").innerHTML=NAV().map(k=>`<button type="button" data-nav="${k}" data-area="${areaOf(k)}" ${S.view===k?'aria-current="page"':""}>${icon(k)}${t(k)}${k==="tasks"?badge:""}</button>`).join("");
-  const moreViews=["projects","ideas","prayer","members","vision","money","more","privacy"];
-  document.getElementById("bottomnav").innerHTML=BOTTOM.map(k=>{const cur=k==="more"?moreViews.includes(S.view):S.view===k;return `<button type="button" data-nav="${k}" data-area="${areaOf(k==="more"&&cur?S.view:k)}" ${cur?'aria-current="page"':""}>${icon(k)}<span>${t(k)}</span>${k==="tasks"?badge:""}</button>`}).join("");
+  document.getElementById("bottomnav").innerHTML=BOTTOM.map(k=>{const cur=k==="more"?S.view==="more"||MOREVIEWS.includes(S.view):S.view===k;return `<button type="button" data-nav="${k}" data-area="${areaOf(k==="more"&&cur?S.view:k)}" ${cur?'aria-current="page"':""}>${icon(k==="more"?"members":k)}<span>${t(k)}</span>${k==="tasks"?badge:""}</button>`}).join("");
   {const sl=document.getElementById("sidelegal");if(sl)sl.innerHTML=legalLinks("sidelegalnav")}
   document.getElementById("title").textContent=t(S.view);document.getElementById("title").hidden=S.view==="dashboard";
 }
@@ -672,7 +673,9 @@ vision(){return visionPage()},
 privacy(){return legalPage("privacy",false)},
 prayer(){return prayerPage()},
 more(){
-  return `<div class="grid"><div class="panel"><div class="rows">${["projects","ideas","prayer","members","vision","money"].map(k=>`<div class="row"><button type="button" class="link" data-nav="${k}" style="display:flex;gap:10px;align-items:center;color:inherit">${icon(k)}${t(k)}</button></div>`).join("")}</div></div>
+  const de=S.lang==="de",ns=nextSession(),nP=D.projects.filter(p=>!(D.projectsDone||[]).includes(p.id)).length,nM=D.members.filter(m=>m.active!==false).length;
+  const info={sessions:ns?(de?"nächste ":"next ")+fmt(ns.date):"",projects:nP||"",ideas:D.ideas.length||"",members:nM||""};
+  return `<div class="grid"><div class="bandimg" role="img" aria-label="Raum Worship"></div><div class="hits bandlist">${["sessions","projects","prayer","ideas","members","vision","money"].map(k=>`<button type="button" data-nav="${k}">${icon(k)}<span class="ht">${t(k)}</span><span class="muted">${esc(info[k]||"")}</span><span class="sgo" aria-hidden="true">›</span></button>`).join("")}</div>
   ${pushShow()?`<div class="panel"><div class="pushrow" style="margin-top:0">${pushEntry()}</div></div>`:""}${quickPanel()}<div class="panel"><h2>${S.lang==="de"?"Profilbild":"Profile picture"}</h2><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">${avatarHtml(me(),"big")}<label class="btn">${S.lang==="de"?"Bild auswählen":"Choose picture"}<input type="file" accept="image/*" data-act="avatarFile" hidden></label>${me().avatar?`<button type="button" class="btn" data-act="avatarRemove">${S.lang==="de"?"Entfernen":"Remove"}</button>`:""}</div><p class="note" style="margin-top:8px">${S.lang==="de"?"Wird automatisch quadratisch zugeschnitten und verkleinert.":"Cropped to a square and resized automatically."}</p></div><div class="panel"><h2>${t("settings")}</h2><p class="note">${t("installHint")}</p>${prayerConsentRow()}<button type="button" class="btn" data-act="logout">${t("logout")}</button></div>${legalLinks("morelegal")}</div>`}};
 
 /* ---------- sheets (detail panels) ---------- */
