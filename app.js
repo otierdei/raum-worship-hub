@@ -338,6 +338,7 @@ function shell(){
   document.documentElement.lang=S.lang;
   document.getElementById("meName").textContent=me().name||"";
   {const mb=document.getElementById("meBtn");if(mb)mb.dataset.id=S.me||"";const ma=document.getElementById("meAv");const mm=me();if(ma)ma.innerHTML=mm&&mm.avatar&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(mm.avatar)?`<img class="avatar" src="${mm.avatar}" alt="">`:`<span class="avatar">${esc(((mm&&mm.name)||"?").slice(0,2))}</span>`}
+  document.getElementById("topSearch").innerHTML=searchBtn();
   document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===S.lang));
   const c=myOpenCount(), badge=c?`<span class="badge">${c}</span>`:"";
   document.body.dataset.area=areaOf(S.view);
@@ -619,7 +620,7 @@ const VIEWS={
 dashboard(){
   // 22.12.2026 (Oti, Richtung A Klar): erst was ansteht (mit Retreat Plan), dann eigene Aufgaben, dann Neues
   const de=S.lang==="de";
-  return `<figure class="heroimg" role="img" aria-label="Raum Worship"></figure><header class="today"><h1>${t("dashboard")}</h1><p class="muted">${TODAY.toLocaleDateString(de?"de-DE":"en-GB",{weekday:"long",day:"numeric",month:"long"})}</p></header>${pushHint()}<div class="dash dash3"><div class="dcol">
+  return `<figure class="heroimg" role="img" aria-label="Raum Worship"></figure><header class="today"><h1>${t("dashboard")}</h1><p class="muted">${TODAY.toLocaleDateString(de?"de-DE":"en-GB",{weekday:"long",day:"numeric",month:"long"})}</p>${searchBtn()}</header>${pushHint()}<div class="dash dash3"><div class="dcol">
   ${nextPanel()}
   ${urgentPanel()}
   </div><div class="dcol">
@@ -686,9 +687,10 @@ function renderSheet(){
   keepAwake();
   const r=document.getElementById("sheetRoot");if(!S.sheet){r.innerHTML="";document.body.style.overflow="";sheetFocus(false);return}
   const html=SHEETS[S.sheet.type](S.sheet.id);if(!html){S.sheet=null;r.innerHTML="";document.body.style.overflow="";sheetFocus(false);return}
-  const keep=r.querySelector(".sheet");const top=keep?keep.scrollTop:0;
+  const typing=document.activeElement&&document.activeElement.id==="q";const keep=r.querySelector(".sheet");const top=keep?keep.scrollTop:0;
   r.innerHTML=`<div class="sheet-bg" data-act="closeBg"><div class="sheet${S.sheet.type==="session"||S.sheet.type==="retreat"&&S.sheet.id==="all"?" wide":S.sheet.type==="probe"?" isprobe":""}" role="dialog" aria-modal="true" tabindex="-1">${html}</div></div>`;
   r.querySelector(".sheet").scrollTop=S.shown===S.sheet.type+"|"+S.sheet.id?top:0;S.shown=S.sheet.type+"|"+S.sheet.id;sheetFocus(true,!keep);document.body.style.overflow="hidden";
+  if(S.sheet.type==="search"&&(!keep||typing)){const q=document.getElementById("q");q.focus({preventScroll:true});q.setSelectionRange(q.value.length,q.value.length)}
 }
 const head=(eyebrow,title)=>`<div class="sheet-head"><div><div class="label">${esc(eyebrow)}</div><h1>${esc(title)}</h1></div><button type="button" class="x" data-act="close" aria-label="Schließen">✕</button></div>`;
 const RCHK=[["dist","Distributor Upload (RecordJet)"],["date","Release Datum"],["cover","Cover"],["shoot","Shooting"],["profile","Profil"],["reel","Reel"],["posts","Posts"],["lyrics","Lyrics Check"],["rights","GEMA und CCLI"]];
@@ -722,7 +724,31 @@ function probeSheet(id){const s=D.songs.find(x=>x.id===id);if(!s)return "";const
 let WAKE=null;
 async function keepAwake(){const want=!!(S.sheet&&S.sheet.type==="probe"&&!document.hidden);try{if(want&&!WAKE&&navigator.wakeLock){WAKE="wait";const w=await navigator.wakeLock.request("screen");WAKE=w;w.addEventListener("release",()=>{if(WAKE===w)WAKE=null});if(!(S.sheet&&S.sheet.type==="probe"))w.release()}else if(!want&&WAKE&&WAKE.release)WAKE.release()}catch(e){WAKE=null}}
 document.addEventListener("visibilitychange",()=>keepAwake());
+/* ---------- Suche (23.12.2026) ----------
+   Sucht nur in dem, was die angemeldete Person ohnehin geladen hat und sehen darf. Gebet und Rechnungen bleiben bewusst draußen. */
+const plain=x=>String(x||"").toLowerCase().replace(/ß/g,"ss").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const deep=x=>x==null?"":typeof x==="object"?Object.values(x).map(deep).join(" "):String(x);
+// 0 Titel beginnt so, 1 ein Wort im Titel beginnt so, 2 irgendwo im Titel, 3 nur im übrigen Text, -1 kein Treffer
+function hitRank(words,title,rest){const ti=plain(title),all=ti+" "+plain(rest);if(!words.every(w=>all.includes(w)))return -1;const w=words[0];return ti.startsWith(w)?0:(" "+ti).includes(" "+w)?1:words.every(x=>ti.includes(x))?2:3}
+function searchAll(q){const de=S.lang==="de",words=plain(q).split(/\s+/).filter(Boolean);
+  const pages=NAV().map(k=>({title:t(k),nav:k}));if(!words.length)return [[de?"Bereiche":"Pages",pages,pages.length]];
+  const pick=(name,l)=>{const h=l.map(x=>({x,r:hitRank(words,x.title,x.rest)})).filter(h=>h.r>=0).sort((p,q)=>p.r-q.r||(p.x.last||0)-(q.x.last||0));return [name,h.slice(0,8).map(h=>Object.assign({},h.x,{sub:h.r===3&&h.x.deepSub||h.x.sub})),h.length]};
+  const who=l=>l.map(nm).join(", ");
+  return [pick("Songs",D.songs.map(s=>({title:s.title,rest:[who(s.leads),who(s.writers),s.note].join(" "),sub:[t("stages."+s.stage),s.key,s.tempo?s.tempo+" bpm":""].filter(Boolean).join(", "),act:"openSong",id:s.id}))),
+    pick(t("tasks"),D.tasks.map(k=>({title:k.title,rest:[who(k.owners),k.note,deep(k.subs),k.link?linkName(k.link):""].join(" "),sub:[k.status==="done"?t("st.done"):dueText(k),who(k.owners)].filter(Boolean).join(", "),last:k.status==="done"?1:0,act:"openTask",id:k.id}))),
+    pick(t("sessions"),D.sessions.slice().sort((x,y)=>y.date.localeCompare(x.date)).map(s=>({title:sessName(s),rest:[fmt(s.date),s.place,deep(s.agenda),deep(s.results),deep(s.decisions)].join(" "),sub:[fmt(s.date),s.place].filter(Boolean).join(", "),deepSub:fmt(s.date)+(de?", Treffer im Protokoll":", found in the notes"),act:"openSession",id:s.id}))),
+    pick(t("members"),D.members.filter(m=>m.active!==false).map(m=>({title:m.name,rest:[m.full,deep(m.skills),deep(m.groups)].join(" "),sub:(m.skills||[]).join(", "),act:"openMember",id:m.id}))),
+    pick(t("projects"),D.projects.map(p=>({title:p.title,rest:[p.when,p.note].join(" "),sub:p.when,nav:"projects"}))),
+    pick(t("ideas"),D.ideas.map(i=>({title:i.title,rest:i.text,sub:nm(i.by),nav:"ideas"}))),
+    pick(de?"Bereiche":"Pages",pages)].filter(g=>g[1].length)}
+function searchHits(){const de=S.lang==="de",g=searchAll(S.q||"");
+  return g.length?g.map(([name,l,n])=>`<section><h2>${esc(name)}</h2><div class="hits">${l.map(x=>`<button type="button" ${x.nav?`data-nav="${x.nav}"`:`data-act="${x.act}" data-id="${esc(x.id)}"`}><span class="ht">${esc(x.title)}</span>${x.sub?`<span class="muted">${esc(x.sub)}</span>`:""}</button>`).join("")}</div>${n>l.length?`<p class="muted">${de?`Noch ${n-l.length} weitere. Tippe mehr Buchstaben.`:`${n-l.length} more. Keep typing.`}</p>`:""}</section>`).join(""):`<p class="empty">${de?"Nichts gefunden. Suche nach einem Song, einer Aufgabe, einem Treffen oder einem Namen.":"Nothing found. Try a song, a task, a meeting or a name."}</p>`}
+function searchSheet(){const de=S.lang==="de",ph=de?"Songs, Aufgaben, Treffen, Namen":"Songs, tasks, meetings, names";return `<div class="sfind"><input type="search" id="q" value="${esc(S.q||"")}" placeholder="${ph}" aria-label="${de?"Suchen in":"Search"} ${ph}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="button" class="x" data-act="close" aria-label="${de?"Suche schließen":"Close search"}">✕</button></div><div id="hits" aria-live="polite">${searchHits()}</div>`}
+document.addEventListener("input",e=>{if(e.target.id!=="q"||!D)return;S.q=e.target.value;const h=document.getElementById("hits");if(h)h.innerHTML=searchHits()});
+document.addEventListener("keydown",e=>{if(e.target.id!=="q"||e.key!=="Enter"||e.isComposing)return;e.preventDefault();const b=plain(S.q).trim()&&document.querySelector("#hits button");if(b)b.click()});
+const searchBtn=()=>`<button type="button" class="sbtn" data-act="openSearch" aria-label="${S.lang==="de"?"Suchen":"Search"}"><svg class="ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>`;
 const SHEETS={
+search(){return searchSheet()},
 push(){return pushSheet()},
 pushMsg(){return pushMsgSheet()},
 retreat(id){const r=D.retreat;if(!r)return "";const de=S.lang==="de",mine=id==="mine";if(mine&&!r.mine)return "";
@@ -1049,6 +1075,7 @@ document.addEventListener("click",e=>{
   case "setStage":{if(!canSongs())return;const st=stagesFor(s);if(stageGate(s)&&st.indexOf(v)>st.indexOf(s.stage)){toast(t("moveOnHint"));return}const c=clone(s);c.stage=v;saveSong(c);return}
   case "setRec":{if(!canSongs())return;const c=clone(s);c.rec=v;if(v==="studio"&&c.stage==="liverec")c.stage="production";if(v==="live"&&!c.parts.some(p=>p.key==="tracks"))c.parts.push({key:"tracks",name:"Tracks und Click vorbereitet",owner:"",status:"open",note:"",ext:false});saveSong(c);return}
   case "toggleCello":{if(!canSongs()){e.preventDefault();return}const c=clone(s);c.cello=!c.cello;saveSong(c);return}
+  case "openSearch":S.q="";S.sheet={type:"search"};break;
   case "openProbe":{const p=id||(probeSongs()[0]||{}).id;if(!p)return;S.beat=false;S.sheet={type:"probe",id:p};break}
   case "probeBeat":S.beat=!S.beat;break;
   case "songAssign":S.songAssign=S.songAssign===id?"":id;break;

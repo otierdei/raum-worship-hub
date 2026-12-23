@@ -1,6 +1,6 @@
 /* Raum Worship Hub service worker: app shell offline, data always live from the API. */
-const CACHE = "rwh-v31";
-const SHELL = ["./", "index.html", "app.js?v=31", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png"];
+const CACHE = "rwh-v32";
+const SHELL = ["./", "index.html", "app.js?v=32", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png"];
 // Push (22.12.2026): jede Nachricht muss sichtbar werden, sonst entzieht Safari die Erlaubnis
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) {}
