@@ -348,7 +348,7 @@ function shell(){
   {const sl=document.getElementById("sidelegal");if(sl)sl.innerHTML=legalLinks("sidelegalnav")}
   document.getElementById("title").textContent=t(S.view);document.getElementById("title").hidden=S.view==="dashboard";
 }
-function render(){if(!D){renderGate();return}TODAY=today0();noteOpener();const foc=keepFields();document.getElementById("gate").hidden=true;if(!S.pend)try{localStorage.setItem("rw-data",JSON.stringify(D))}catch(e){}if(!T.de[S.view]||(false))S.view="dashboard";shell();const v=document.getElementById("view");v.innerHTML=(VIEWS[S.view]||VIEWS.dashboard)();renderSheet();const sr=document.getElementById("sheetRoot");if(sr)sr.dataset.area=S.sheet?((S.sheet.type==="session"&&typeof isLeitung==="function"&&isLeitung(sess(S.sheet.id)))?"leitung":sheetArea(S.sheet.type)):areaOf(S.view);if(typeof applyCollapse==="function")applyCollapse();restoreFields(foc);offBar();persist()}
+function render(){if(!D){renderGate();return}TODAY=today0();noteOpener();const foc=keepFields();document.getElementById("gate").hidden=true;if(!S.pend)try{localStorage.setItem("rw-data",JSON.stringify(D))}catch(e){}if(!Object.keys(VIEWS).includes(S.view))S.view="dashboard";shell();const v=document.getElementById("view");v.innerHTML=(VIEWS[S.view]||VIEWS.dashboard)();renderSheet();const sr=document.getElementById("sheetRoot");if(sr)sr.dataset.area=S.sheet?((S.sheet.type==="session"&&typeof isLeitung==="function"&&isLeitung(sess(S.sheet.id)))?"leitung":sheetArea(S.sheet.type)):areaOf(S.view);if(typeof applyCollapse==="function")applyCollapse();restoreFields(foc);offBar();persist()}
 /* ---------- Was ist neu (Feed) ---------- */
 // seit dem letzten Öffnen der App auf diesem Gerät; beim ersten Mal die letzten 7 Tage
 // 20.11.2026: "Neu" bleibt stehen, bis man "alles als gesehen markieren" tippt (vorher beim Öffnen sofort weg). Höchstens 14 Tage zurück.
@@ -775,7 +775,7 @@ song(id){
   const de=S.lang==="de",assign=all&&S.songAssign===s.id;
   const steps=st.map((k,i)=>`<button type="button" class="${k===s.stage?"now":i<idx&&s.stage!=="tbd"?"past":""}" data-act="setStage" data-id="${esc(s.id)}" data-v="${k}" ${k===s.stage?'aria-current="step"':""}>${t("stages."+k)}</button>`).join("");
   const parts=s.parts.map((p,i)=>{if(!showPart(s,p))return "";const can=all||partMine(p,S.me);const ownerLabel=p.ext?`${esc(p.owner)} <span class="chip">${t("extern")}</span>`:p.owner?esc([p.owner].concat(p.co||[]).map(nm).join(" & ")):`<span class="muted">${S.lang==="de"?"noch niemand":"nobody yet"}</span>`;
-    return `<div class="row prow"><button type="button" class="check ${p.status==="done"?"done":p.status==="prog"?"prog":""}" data-act="cyclePart" data-id="${esc(s.id)}" data-i="${i}" ${can?"":"disabled"} aria-label="${t("status")}">${p.status==="done"?tick:""}</button><div class="grow"><div class="title" style="font-weight:500">${esc(p.name)}${p.note?` <span class="muted" style="font-weight:400">· ${esc(p.note)}</span>`:""}</div><div class="muted" style="font-size:.8rem">${ownerLabel}</div></div>${assign&&!p.ext?`<select data-act="partOwner" data-id="${esc(s.id)}" data-i="${i}" aria-label="${t("owner")}" style="max-width:120px;border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:3px">${["",...D.members.map(m=>m.id)].map(o=>`<option value="${esc(o)}" ${o===p.owner?"selected":""}>${o?esc(nm(o)):"–"}</option>`).join("")}</select><select data-act="partCo" data-id="${esc(s.id)}" data-i="${i}" aria-label="${t("owner")} 2" style="max-width:110px;border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:3px">${["",...D.members.map(m=>m.id)].map(o=>`<option value="${esc(o)}" ${o===((p.co||[])[0]||"")?"selected":""}>${o?"+ "+esc(nm(o)):"+"}</option>`).join("")}</select>`:""}${stTxt(p.status)}</div>`}).join("");
+    return `<div class="row prow"><button type="button" class="check ${p.status==="done"?"done":p.status==="prog"?"prog":""}" data-act="cyclePart" data-id="${esc(s.id)}" data-i="${i}" ${can?"":"disabled"} aria-label="${t("status")}">${p.status==="done"?tick:""}</button><div class="grow"><div class="title" style="font-weight:500">${esc(p.name)}${p.note?` <span class="muted" style="font-weight:400">· ${esc(p.note)}</span>`:""}</div><div class="muted" style="font-size:.8rem">${ownerLabel}</div></div>${assign&&!p.ext?`<select data-act="partOwner" data-id="${esc(s.id)}" data-i="${i}" aria-label="${t("owner")}" style="max-width:120px;border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:3px">${["",...D.members.filter(m=>m.active!==false||m.id===p.owner).map(m=>m.id)].map(o=>`<option value="${esc(o)}" ${o===p.owner?"selected":""}>${o?esc(nm(o)):"–"}</option>`).join("")}</select><select data-act="partCo" data-id="${esc(s.id)}" data-i="${i}" aria-label="${t("owner")} 2" style="max-width:110px;border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:3px">${["",...D.members.filter(m=>m.active!==false||m.id===(p.co||[])[0]).map(m=>m.id)].map(o=>`<option value="${esc(o)}" ${o===((p.co||[])[0]||"")?"selected":""}>${o?"+ "+esc(nm(o)):"+"}</option>`).join("")}</select>`:""}${stTxt(p.status)}</div>`}).join("");
   const arrRow=(k,lab,who)=>{const canA=all||(k==="v"?s.leads:(s.arr.io||[])).includes(S.me);return `<div class="row prow"><button type="button" class="check ${s.arr[k]==="done"?"done":s.arr[k]==="prog"?"prog":""}" data-act="cycleArr" data-id="${esc(s.id)}" data-v="${k}" ${canA?"":"disabled"} aria-label="${lab}">${s.arr[k]==="done"?tick:""}</button><div class="grow"><div class="title" style="font-weight:500">${lab}</div><div class="muted" style="font-size:.8rem">${who&&who.length?esc(who.map(nm).join(", ")):(S.lang==="de"?"noch niemand":"nobody yet")}</div></div>${stTxt(s.arr[k])}</div>`};
   const rels=s.releases.map((r,ri)=>`<div class="panel"><div class="panel-head"><h3>${t(r.kind)} ${t("releasesTitle")}</h3>${canSongs()?`<input type="date" class="reldate" data-act="relDate" data-id="${esc(s.id)}" data-ri="${ri}" value="${esc(r.date||"")}" aria-label="${t("date")}">`:`<span class="chip acc">${r.date?fmt(r.date):"?"}</span>`}</div>${relLinks(r,s.id,ri)}<div class="rows">${RCHK.map(([k,lab])=>`<div class="row prow"><button type="button" class="check ${r.checks[k]==="done"?"done":r.checks[k]==="prog"?"prog":""}" data-act="cycleRel" data-id="${esc(s.id)}" data-ri="${ri}" data-v="${k}" ${all?"":"disabled"} aria-label="${lab}">${r.checks[k]==="done"?tick:""}</button><div class="grow">${lab}</div>${stTxt(r.checks[k])}</div>`).join("")}</div></div>`).join("");
   // 23.12.2026 (Richtung A Klar): oben, was man zum Spielen braucht, dann der nächste Schritt und der eigene Part; Verwaltung zugeklappt
@@ -820,7 +820,7 @@ newMember(){return isLeader()?`${head(t("members"),S.lang==="de"?"Neues Mitglied
 newMeeting(){return meetingForm(null)},
 editMeeting(id){return meetingForm(id)},
 newTask(){
-  const opts=[`<option value="">${t("none")}</option>`,...D.songs.map(s=>`<option value="song:${esc(s.id)}">♪ ${esc(s.title)}</option>`),...D.projects.map(p=>`<option value="project:${esc(p.id)}" ${S.sheet&&S.sheet.link==="project:"+p.id?"selected":""}>${esc(p.title)}</option>`)].join("");
+  const opts=[`<option value="">${t("none")}</option>`,...D.songs.map(s=>`<option value="song:${esc(s.id)}">♪ ${esc(s.title)}</option>`),...D.projects.filter(p=>!(D.projectsDone||[]).includes(p.id)||S.sheet&&S.sheet.link==="project:"+p.id).map(p=>`<option value="project:${esc(p.id)}" ${S.sheet&&S.sheet.link==="project:"+p.id?"selected":""}>${esc(p.title)}</option>`)].join("");
   const ownerOpts=(canAll()||leadsAnyProj()?D.members.filter(m=>m.active!==false):[me()]).map(m=>`<option value="${esc(m.id)}" ${m.id===S.me?"selected":""}>${esc(m.name)}</option>`).join("");
   return `${head(t("tasks"),t("newTask"))}<form class="form" data-form="task"><div class="field full"><label class="label" for="nt-title">${t("title")}</label><input id="nt-title" name="title" required></div>
   <div class="field"><label class="label" for="nt-owner">${t("owner")}</label><select id="nt-owner" name="owner">${ownerOpts}</select></div>
@@ -874,7 +874,8 @@ async function boot(){
 const typing=()=>!!document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!document.activeElement.matches("[type=checkbox],[type=file]");
 async function refresh(force){
   if(!LS.get("rw-token")||document.hidden||S.busy||!force&&typing())return;
-  try{const d=await api("bootstrap");if(S.busy||!LS.get("rw-token"))return;if(typing()&&!force)return;setD(d);render()}catch(e){if(e.code==="auth"){forget(true);render()}}
+  const seq=S.seq; // inzwischen etwas gespeichert: diese Antwort kann älter sein, also neu holen statt übernehmen
+  try{const d=await api("bootstrap");if(S.busy||!LS.get("rw-token"))return;if(seq!==S.seq)return refresh(force);if(typing()&&!force)return;setD(d);render()}catch(e){if(e.code==="auth"){forget(true);render()}}
 }
 setInterval(()=>refresh(),45000);
 addEventListener("online",()=>refresh());
@@ -944,10 +945,10 @@ async function send(k,action,name,prior,next,extra){
 function put(list,obj){const i=list.findIndex(x=>x.id===obj.id);if(i<0)list.push(obj);else list[i]=obj}
 // Speichern läuft nacheinander. local zeigt die Änderung sofort; opt.rec [Liste, ID] wird bei einem Fehler zurückgenommen,
 // opt.draft {Schlüssel: Text} kommt dann zurück ins Feld.
-let QUEUE=Promise.resolve();S.pend=0;
+let QUEUE=Promise.resolve();S.pend=0;S.seq=0;
 function run(fn,local,opt){
   opt=opt||{};const form=SENT;SENT=null;const after=S.sheet;
-  S.pend++;S.busy=true;
+  S.pend++;S.seq++;S.busy=true;
   if(local){try{local();render()}catch(_){}}
   const job=async()=>{
     try{await fn();S.pend--;S.busy=S.pend>0;flushLate();if(D)render();else renderGate();return true}
@@ -1014,10 +1015,25 @@ document.addEventListener("keydown",e=>{const av=e.target.closest&&e.target.clos
 document.addEventListener("input",e=>{const f=e.target.closest&&e.target.closest('form[data-form="protocol"]');if(f)saveProtoDraft(f)});
 document.addEventListener("change",e=>{const f=e.target.closest&&e.target.closest('form[data-form="protocol"]');if(f)saveProtoDraft(f)});
 
+/* ---------- Seite wechseln: Tippen und Wischen (24.12.2026) ----------
+   Wischen gilt nur, wo die untere Leiste sichtbar ist. Finger nach rechts = eine Seite weiter (Otis Wunsch); für die andere Richtung SWIPE_NEXT auf -1. */
+function goView(v){S.view=v;S.sheet=null;try{history.replaceState(null,"",location.pathname+location.search+"#"+v)}catch(_){}render();window.scrollTo(0,0)}
+const SWIPE_NEXT=1;let SW=null;
+function swipeOk(el){const nav=document.getElementById("bottomnav");
+  if(!D||S.sheet||S.legal||!nav.getClientRects().length||document.querySelector(".lightbox")||!el||!el.closest||el.closest("#bottomnav,input,textarea,select,[contenteditable]"))return false;
+  for(let n=el;n&&n!==document.body;n=n.parentElement)if(n.scrollWidth>n.clientWidth+1&&/auto|scroll/.test(getComputedStyle(n).overflowX))return false;
+  return true}
+document.addEventListener("touchstart",e=>{const p=e.touches[0];SW=e.touches.length===1&&p.clientX>24&&p.clientX<innerWidth-24&&swipeOk(e.target)?{x:p.clientX,y:p.clientY,t:e.timeStamp}:null},{passive:true});
+document.addEventListener("touchcancel",()=>{SW=null},{passive:true});
+document.addEventListener("touchend",e=>{const s=SW;SW=null;if(!s||e.touches.length)return;const p=e.changedTouches[0],dx=p.clientX-s.x,dy=p.clientY-s.y,sel=window.getSelection();
+  if(Math.abs(dx)<60||Math.abs(dx)<2*Math.abs(dy)||e.timeStamp-s.t>700||S.sheet||sel&&!sel.isCollapsed)return;
+  const i=BOTTOM.indexOf(S.view),fwd=Math.sign(dx)===SWIPE_NEXT,to=i<0?(fwd?null:"more"):BOTTOM[i+(fwd?1:-1)]; // Unterseiten von Mehr: nur zurück zu Mehr
+  if(to)goView(to)},{passive:true});
+
 /* ---------- clicks ---------- */
 document.addEventListener("click",e=>{
   const ct=e.target.closest("h2.ctoggle");if(ct){toggleCollapse(ct);return}
-  const nav=e.target.closest("[data-nav]");if(nav){S.view=nav.dataset.nav;S.sheet=null;try{history.replaceState(null,"",location.pathname+location.search+"#"+S.view)}catch(_){}render();window.scrollTo(0,0);return}
+  const nav=e.target.closest("[data-nav]");if(nav){goView(nav.dataset.nav);return}
   const lg=e.target.closest("[data-legal]");if(lg){openLegal(lg.dataset.legal);return}
   const lang=e.target.closest("[data-lang]");if(lang){S.lang=lang.dataset.lang;persist();render();return}
   const a=e.target.closest("[data-act]");if(!a||!D)return;const {act,id,v,i,ri}=a.dataset;
@@ -1080,7 +1096,7 @@ document.addEventListener("click",e=>{
   case "probeBeat":S.beat=!S.beat;break;
   case "songAssign":S.songAssign=S.songAssign===id?"":id;break;
   case "setPart":{const p=s.parts[i];if(!p||p.status===v||!(canSongs()||partMine(p,S.me)))return;songOp(id,"partStatus",{key:p.key,status:v},()=>{p.status=v});return}
-  case "setArr":{const k=b.dataset.k;if(!["i","v"].includes(k)||s.arr[k]===v||!(canSongs()||(k==="v"?s.leads:(s.arr.io||[])).includes(S.me)))return;songOp(id,"arr",{track:k,status:v},()=>{s.arr[k]=v});return}
+  case "setArr":{const k=a.dataset.k;if(!["i","v"].includes(k)||s.arr[k]===v||!(canSongs()||(k==="v"?s.leads:(s.arr.io||[])).includes(S.me)))return;songOp(id,"arr",{track:k,status:v},()=>{s.arr[k]=v});return}
   case "cyclePart":{const p=s.parts[i];if(!(canSongs()||partMine(p,S.me)))return;const st=cyc(p.status);songOp(id,"partStatus",{key:p.key,status:st},()=>{p.status=st});return}
   case "cycleArr":{const own=v==="v"?s.leads:(s.arr.io||[]);if(!(canSongs()||own.includes(S.me)))return;const st=cyc(s.arr[v]);songOp(id,"arr",{track:v,status:st},()=>{s.arr[v]=st});return}
   case "cycleRel":{if(!canSongs())return;const c=clone(s);c.releases[ri].checks[v]=cyc(c.releases[ri].checks[v]);saveSong(c);return}
