@@ -10,7 +10,8 @@ export async function open(env,who,{lat=120,vp={width:390,height:844},dark=false
  const p=await c.newPage();p.errs=[];p.calls=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('console',m=>m.type()==='error'&&p.errs.push(m.text()));
  await p.route('https://raumhub.othniel-erdei.workers.dev/**',async r=>{if(ctl.offline)return r.abort();const b=r.request().postDataJSON();p.calls.push(b.action);await new Promise(x=>setTimeout(x,ctl.lat??lat));const j=await raw(env,b);if(ctl.lose===b.action){ctl.lose=null;return r.abort()}await new Promise(x=>setTimeout(x,ctl.lat??lat));r.fulfill({status:200,headers:{'access-control-allow-origin':'*','content-type':'application/json'},body:JSON.stringify(j)}).catch(()=>{})});
  p.go=async h=>{await p.goto(URL0+(h||''));await p.waitForSelector('#view > *');await p.waitForTimeout(700)};p.ctl=ctl;return p}
-export const day=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
+// Ortszeit wie die App: mit toISOString stimmte der Tag kurz nach Mitternacht nicht
+export const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
 export async function seed(){const e=makeEnv();
  await as(e,'lea','saveSong',{song:songObj('s1',{title:'Heller Morgen'})});await as(e,'lea','saveSong',{song:songObj('s2',{title:'Weites Land',stage:'rawdemo',key:'D',tempo:'72'})});
  await as(e,'lea','saveTask',{task:taskObj('t1',{title:'Pads vorbereiten',due:day(0),subs:[{t:'eins',d:false},{t:'zwei',d:false},{t:'drei',d:false}]})});
